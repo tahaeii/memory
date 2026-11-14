@@ -250,7 +250,7 @@ export async function ingestMedia(input: IngestInput, viewer: Viewer): Promise<M
         ...detected.format,
         width: image.width,
         height: image.height,
-        takenAt: pickTakenAt(await readTakenAt(input.tmpPath), input.takenAtHint).toISOString(),
+        takenAt: pickTakenAt(await readTakenAt(input.tmpPath), input.takenAtHint, base.name).toISOString(),
         placeholder: image.placeholder,
       };
     } else {
@@ -269,7 +269,7 @@ export async function ingestMedia(input: IngestInput, viewer: Viewer): Promise<M
         mime: VIDEO_TYPES[ext] ?? 'application/octet-stream',
         width: probe.width,
         height: probe.height,
-        takenAt: pickTakenAt(probe.recordedAt, input.takenAtHint).toISOString(),
+        takenAt: pickTakenAt(probe.recordedAt, input.takenAtHint, base.name).toISOString(),
         placeholder: image.placeholder,
         video: { duration: probe.duration, status: 'processing', error: null },
       };

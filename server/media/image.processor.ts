@@ -3,6 +3,7 @@ import path from 'node:path';
 import sharp, { Metadata, Sharp, type SharpOptions } from 'sharp';
 import { t } from '@i18n';
 import { HttpError } from '@server/lib/errors';
+import { dateFromName } from './file-date';
 import { UNSUPPORTED_FILE, VARIANTS, VARIANT_NAMES } from './media.constants';
 
 // Do not keep files open between operations (lets us move the original afterwards, also on Windows).
@@ -178,7 +179,10 @@ function plausible(date: Date | null): date is Date {
   );
 }
 
-/** Embedded date first, then the file's last-modified time sent by the browser, then now. */
-export function pickTakenAt(embedded: Date | null, hint: Date | null): Date {
-  return [embedded, hint].find(plausible) ?? new Date();
+/**
+ * Embedded date first, then a date written in the file name (chat apps strip EXIF but keep it), then the
+ * file's last-modified time sent by the browser, then now.
+ */
+export function pickTakenAt(embedded: Date | null, hint: Date | null, name = ''): Date {
+  return [embedded, dateFromName(name), hint].find(plausible) ?? new Date();
 }
