@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { CalendarClock, Trash2 } from 'lucide-react';
 import { plural, t } from '@i18n';
 import type { EventDto } from '@/entities/event';
 import type { Visibility } from '@/entities/media';
@@ -17,6 +17,7 @@ interface SelectionBarProps {
   canChangeVisibility: boolean;
   onVisibility: (visibility: Visibility) => void;
   onMove: (eventId: string | null) => void;
+  onDate: () => void;
   onDelete: () => void;
   onClear: () => void;
 }
@@ -32,6 +33,7 @@ export function SelectionBar({
   canChangeVisibility,
   onVisibility,
   onMove,
+  onDate,
   onDelete,
   onClear,
 }: SelectionBarProps) {
@@ -66,6 +68,9 @@ export function SelectionBar({
         ]}
         onChange={(eventId) => onMove(eventId === NO_EVENT ? null : eventId)}
       />
+      <Button size='sm' variant='secondary' disabled={busy} onClick={onDate}>
+        <CalendarClock className='size-4' /> {t('media.selection.changeDate')}
+      </Button>
       <Button size='sm' variant='danger' disabled={busy} onClick={onDelete}>
         <Trash2 className='size-4' /> {t('media.delete.confirm')}
       </Button>

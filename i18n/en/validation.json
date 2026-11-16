@@ -41,6 +41,12 @@
     "dateInvalid": "That date does not exist.",
     "descriptionMax": "Use at most {max} characters for the description."
   },
+  "takenAt": {
+    "invalid": "That date and time are not valid.",
+    "dateRequired": "Choose the day.",
+    "timeRequired": "Enter the time, for example 18:42.",
+    "range": "Choose a day between 1990 and today."
+  },
   "nothingToUpdate": "Nothing to update.",
   "invalidId": "That id is not valid.",
   "invalidRequest": "The request is not valid.",

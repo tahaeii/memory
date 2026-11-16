@@ -13,7 +13,13 @@ import {
   type Visibility,
 } from '@/entities/media';
 import { useSession } from '@/entities/session';
-import { deleteWording, MediaAdminActions, SelectionBar, useMediaMutations } from '@/features/manage-media';
+import {
+  deleteWording,
+  EditDateDialog,
+  MediaAdminActions,
+  SelectionBar,
+  useMediaMutations,
+} from '@/features/manage-media';
 import { MediaViewer } from '@/features/media-viewer';
 import { useSelection } from '@/shared/lib/use-selection';
 import { Button } from '@/shared/ui/Button';
@@ -59,6 +65,7 @@ export function AdminLibrary({ initial, events, version, onChanged }: AdminLibra
   const selection = useSelection(items.map((item) => item.id));
   const [active, setActive] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editingDate, setEditingDate] = useState(false);
   const mutations = useMediaMutations(onChanged);
   const ids = selection.ids;
   const wording = deleteWording(role, ids.length);
@@ -130,8 +137,20 @@ export function AdminLibrary({ initial, events, version, onChanged }: AdminLibra
         canChangeVisibility={privateAccess}
         onVisibility={(value) => void mutations.update(ids, { visibility: value })}
         onMove={(eventId) => void mutations.update(ids, { eventId })}
+        onDate={() => setEditingDate(true)}
         onDelete={() => setConfirmDelete(true)}
         onClear={selection.clear}
+      />
+
+      <EditDateDialog
+        ids={ids}
+        takenAt={items.find((item) => item.id === ids[0])?.takenAt ?? ''}
+        open={editingDate}
+        onClose={() => setEditingDate(false)}
+        onSaved={() => {
+          setEditingDate(false);
+          onChanged();
+        }}
       />
 
       <ConfirmDialog
@@ -157,16 +176,15 @@ export function AdminLibrary({ initial, events, version, onChanged }: AdminLibra
           onIndexChange={setActive}
           onNeedMore={() => void loadMore()}
           onClose={() => setActive(null)}
-          actions={(item) => (
-            <MediaAdminActions
-              item={item}
-              onUpdated={onChanged}
-              onDeleted={() => {
-                setActive(null);
-                onChanged();
-              }}
-            />
-          )}
+          actions={(item) => {
+            const leave = () => {
+              setActive(null);
+              onChanged();
+            };
+            return (
+              <MediaAdminActions item={item} onUpdated={onChanged} onDateChanged={leave} onDeleted={leave} />
+            );
+          }}
         />
       )}
     </div>

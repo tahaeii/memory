@@ -83,4 +83,6 @@ export interface LibrarySummaryDto {
 export interface BulkMediaPatch {
   visibility?: Visibility;
   eventId?: string | null;
+  /** ISO timestamp: sets when the items were taken (the viewer edits one item at a time). */
+  takenAt?: string;
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { t } from '@i18n';
+import { takenAtSchema } from '@contracts/schemas/media';
 import { ID_PATTERN } from '@server/lib/ids';
 
 const id = z.string().regex(ID_PATTERN, t('validation.invalidId'));
@@ -40,9 +41,10 @@ export const bulkPatchSchema = z
     ids: z.array(id).min(1).max(500),
     visibility: visibility.optional(),
     eventId: id.nullable().optional(),
+    takenAt: takenAtSchema.optional(),
   })
   .refine(
-    (value) => value.visibility !== undefined || value.eventId !== undefined,
+    (value) => value.visibility !== undefined || value.eventId !== undefined || value.takenAt !== undefined,
     t('validation.nothingToUpdate'),
   );
 

@@ -300,6 +300,8 @@ export async function updateMedia(ids: string[], patch: BulkMediaPatch, viewer: 
             ...record,
             visibility: patch.visibility ?? record.visibility,
             eventId: patch.eventId === undefined ? record.eventId : patch.eventId,
+            // Saved in one fixed form: lists are sorted by comparing these texts.
+            takenAt: patch.takenAt ? new Date(patch.takenAt).toISOString() : record.takenAt,
           }
         : null,
     );

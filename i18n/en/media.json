@@ -34,6 +34,7 @@
     "moveLabel": "Move to event",
     "movePlaceholder": "Move to event…",
     "noEvent": "No event",
+    "changeDate": "Date and time",
     "restore": "Restore"
   },
   "actions": {
@@ -43,8 +44,18 @@
       "photo": "Delete photo",
       "video": "Delete video"
     },
+    "editDate": "Change date and time",
     "restore": "Restore",
     "deleteForGood": "Delete for good"
+  },
+  "date": {
+    "title": "Change date and time",
+    "hint": "Shown in the gallery and used to sort it. Use this when the date is missing or wrong.",
+    "hintMany": "All {count} selected items get this same day and time.",
+    "day": "Day",
+    "dayLabel": "Day the item was taken",
+    "time": "Time",
+    "save": "Save"
   },
   "delete": {
     "titleOne": {

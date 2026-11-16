@@ -95,12 +95,12 @@ export async function POST(req: NextRequest) {
   });
 }
 
-/** Change visibility and/or event for many items at once (staff). */
+/** Change visibility, event and/or the date and time for many items at once (staff). */
 export async function PATCH(req: NextRequest) {
   return handle(async () => {
     const viewer = await requireStaff(req);
-    const { ids, visibility, eventId } = await readBody(req, bulkPatchSchema);
-    return json({ updated: await updateMedia(ids, { visibility, eventId }, viewer) });
+    const { ids, ...patch } = await readBody(req, bulkPatchSchema);
+    return json({ updated: await updateMedia(ids, patch, viewer) });
   });
 }
 
