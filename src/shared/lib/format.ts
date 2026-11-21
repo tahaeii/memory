@@ -28,6 +28,10 @@ export const formatDay = (iso: string): string => dayFormat.format(new Date(iso)
 /** "24 Sep 2026" */
 export const formatShortDate = (iso: string): string => shortFormat.format(new Date(iso));
 
+/** "24 Sep 2026, 18:42" */
+export const formatDateTime = (iso: string): string =>
+  shortFormat.format(new Date(iso)) + ', ' + timeFormat.format(new Date(iso));
+
 export const formatCount = (value: number): string => value.toLocaleString('en-US');
 
 export function formatBytes(bytes: number): string {

@@ -15,6 +15,7 @@ export function fetchMediaPage(request: PageRequest): Promise<MediaPageDto> {
   if (request.kind) params.set('kind', request.kind);
   if (request.deleted) params.set('deleted', 'true');
   if (request.deletedBy) params.set('deletedBy', request.deletedBy);
+  if (request.needsDate) params.set('needsDate', 'true');
   if (request.cursor) params.set('cursor', request.cursor);
   if (request.limit) params.set('limit', String(request.limit));
   return apiFetch<MediaPageDto>('/media?' + params.toString());

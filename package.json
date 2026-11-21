@@ -13,7 +13,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test \"src/**/*.test.ts\" \"server/**/*.test.ts\" \"i18n/**/*.test.tsx\"",
+    "test": "tsx --test \"src/**/*.test.ts\" \"server/**/*.test.ts\" \"contracts/**/*.test.ts\" \"i18n/**/*.test.tsx\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "samples": "tsx scripts/samples.ts",

@@ -39,7 +39,9 @@
     "cannotMakePrivate": "Your account cannot make items private.",
     "heicMissing": "HEIC support is missing on the server. Run \"npm install\" and restart it.",
     "heicUnreadable": "This HEIC photo could not be read.",
-    "imageFailed": "The image could not be processed."
+    "imageFailed": "The image could not be processed.",
+    "dateOutOfRange": "That change would take an item outside 1990 to today. Nothing was changed.",
+    "needsDateStaffOnly": "Only admins can list items by where their date came from."
   },
   "video": {
     "unavailable": "Video support is not available: ffmpeg was not found on the server.",

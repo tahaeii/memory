@@ -2,6 +2,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import sharp, { Metadata, Sharp, type SharpOptions } from 'sharp';
 import { t } from '@i18n';
+import type { TakenAtSource } from '@contracts/media';
 import { HttpError } from '@server/lib/errors';
 import { dateFromName } from './file-date';
 import { UNSUPPORTED_FILE, VARIANTS, VARIANT_NAMES } from './media.constants';
@@ -179,10 +180,22 @@ function plausible(date: Date | null): date is Date {
   );
 }
 
+export interface TakenAt {
+  at: Date;
+  /** Which of the sources below answered, so staff can find the items that still need a real date. */
+  source: TakenAtSource;
+}
+
 /**
  * Embedded date first, then a date written in the file name (chat apps strip EXIF but keep it), then the
  * file's last-modified time sent by the browser, then now.
  */
-export function pickTakenAt(embedded: Date | null, hint: Date | null, name = ''): Date {
-  return [embedded, dateFromName(name), hint].find(plausible) ?? new Date();
+export function pickTakenAt(embedded: Date | null, hint: Date | null, name = ''): TakenAt {
+  const candidates: Array<{ source: TakenAtSource; date: Date | null }> = [
+    { source: 'exif', date: embedded },
+    { source: 'name', date: dateFromName(name) },
+    { source: 'file', date: hint },
+  ];
+  for (const { source, date } of candidates) if (plausible(date)) return { at: date, source };
+  return { at: new Date(), source: 'none' };
 }

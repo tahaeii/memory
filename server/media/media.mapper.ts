@@ -26,6 +26,7 @@ export function toMediaDto(
     width: record.width,
     height: record.height,
     takenAt: record.takenAt,
+    takenAtSource: staff ? (record.takenAtSource ?? null) : null,
     visibility: record.visibility,
     event: event ? { slug: event.slug, title: event.title } : null,
     placeholder: record.placeholder,

@@ -3,12 +3,14 @@ import path from 'node:path';
 import { t } from '@i18n';
 import type {
   BulkMediaPatch,
+  DateChange,
   LibrarySummaryDto,
   MediaDto,
   MediaKind,
   MediaPageDto,
   Visibility,
 } from '@contracts/media';
+import { planDateChange } from '@contracts/date-change';
 import { canManage, isStaff } from '@server/auth/access';
 import type { Viewer } from '@server/auth/viewer';
 import { maxPhotoBytes, maxVideoBytes } from '@server/config';
@@ -19,7 +21,7 @@ import { Semaphore } from '@server/lib/semaphore';
 import { singleton } from '@server/lib/singleton';
 import { mediaDir, originalPath } from '@server/storage/paths';
 import { pickTakenAt, processImage, readTakenAt } from './image.processor';
-import { canReviewDeleted, isVisibleTo } from './media.access';
+import { canReviewDeleted, isVisibleTo, needsDate } from './media.access';
 import { UNSUPPORTED_FILE } from './media.constants';
 import { detectMedia } from './media.detect';
 import { toMediaDto } from './media.mapper';
@@ -131,11 +133,16 @@ export interface ListParams {
   /** List the items admins deleted (super admin only). */
   deleted?: boolean;
   deletedBy?: string;
+  /** Staff only: only items that arrived without a date of their own. */
+  needsDate?: boolean;
 }
 
 /** One page of items, newest first, filtered by what the viewer may see. Uses keyset pagination. */
 export async function listMedia(params: ListParams): Promise<MediaPageDto> {
   if (params.deleted) return listDeleted(params);
+  // Where a date came from is only told to staff, so filtering by it is theirs alone.
+  if (params.needsDate && !isStaff(params.viewer))
+    throw new HttpError(403, t('errors.media.needsDateStaffOnly'));
   const [all, event] = await Promise.all([
     mediaRepository.all(),
     params.eventSlug ? eventRepository.getBySlug(params.eventSlug) : Promise.resolve(null),
@@ -149,7 +156,8 @@ export async function listMedia(params: ListParams): Promise<MediaPageDto> {
           (!event || record.eventId === event.id) &&
           (params.kind === undefined || record.kind === params.kind) &&
           (params.visibility === undefined || record.visibility === params.visibility) &&
-          (params.year === undefined || record.takenAt.startsWith(String(params.year))),
+          (params.year === undefined || record.takenAt.startsWith(String(params.year))) &&
+          (!params.needsDate || needsDate(record)),
       );
 
   return toPage(matches, byTakenAt, params);
@@ -195,6 +203,7 @@ export async function getSummary(viewer: Viewer): Promise<LibrarySummaryDto> {
     years,
     totalBytes: isStaff(viewer) ? visible.reduce((sum, record) => sum + record.bytes, 0) : 0,
     deletedCount: canReviewDeleted(viewer) ? all.filter((record) => record.deleted).length : 0,
+    needsDateCount: isStaff(viewer) ? visible.filter(needsDate).length : 0,
   };
 }
 
@@ -244,13 +253,15 @@ export async function ingestMedia(input: IngestInput, viewer: Viewer): Promise<M
 
     if (detected.kind === 'photo') {
       const image = await processing.run(() => processImage(input.tmpPath, detected.decoder, dir));
+      const taken = pickTakenAt(await readTakenAt(input.tmpPath), input.takenAtHint, base.name);
       record = {
         ...base,
         kind: 'photo',
         ...detected.format,
         width: image.width,
         height: image.height,
-        takenAt: pickTakenAt(await readTakenAt(input.tmpPath), input.takenAtHint, base.name).toISOString(),
+        takenAt: taken.at.toISOString(),
+        takenAtSource: taken.source,
         placeholder: image.placeholder,
       };
     } else {
@@ -262,6 +273,7 @@ export async function ingestMedia(input: IngestInput, viewer: Viewer): Promise<M
       });
       await fs.rm(poster, { force: true });
       const ext = videoExtension(input.name, probe.container);
+      const taken = pickTakenAt(probe.recordedAt, input.takenAtHint, base.name);
       record = {
         ...base,
         kind: 'video',
@@ -269,7 +281,8 @@ export async function ingestMedia(input: IngestInput, viewer: Viewer): Promise<M
         mime: VIDEO_TYPES[ext] ?? 'application/octet-stream',
         width: probe.width,
         height: probe.height,
-        takenAt: pickTakenAt(probe.recordedAt, input.takenAtHint, base.name).toISOString(),
+        takenAt: taken.at.toISOString(),
+        takenAtSource: taken.source,
         placeholder: image.placeholder,
         video: { duration: probe.duration, status: 'processing', error: null },
       };
@@ -285,23 +298,49 @@ export async function ingestMedia(input: IngestInput, viewer: Viewer): Promise<M
   }
 }
 
-/** Changes visibility and/or event for the given items the viewer may manage. Returns how many changed. */
+/**
+ * The new dates for the items the viewer may change, worked out before anything is written, so a
+ * move that would put one of them outside a believable range refuses the whole change.
+ */
+async function planDates(
+  ids: Iterable<string>,
+  change: DateChange,
+  viewer: Viewer,
+): Promise<Map<string, string>> {
+  const records = await Promise.all([...ids].map((id) => mediaRepository.get(id)));
+  const mine = records.filter(
+    (record): record is MediaRecord =>
+      record !== null && isVisibleTo(record, viewer) && canManage(viewer, record.visibility),
+  );
+  const dates = planDateChange(mine, change);
+  if (!dates) throw new HttpError(400, t('errors.media.dateOutOfRange'));
+  return dates;
+}
+
+/**
+ * Changes visibility, event and/or the date of the items the viewer may manage, and says how many
+ * changed. Dates are saved in one fixed form, because lists are sorted by comparing these texts.
+ */
 export async function updateMedia(ids: string[], patch: BulkMediaPatch, viewer: Viewer): Promise<number> {
   if (patch.visibility === 'private' && !viewer.privateAccess)
     throw new HttpError(403, t('errors.media.cannotMakePrivate'));
   if (patch.eventId && !(await eventRepository.get(patch.eventId)))
     throw new HttpError(404, t('errors.events.notFound'));
 
+  const wanted = new Set(ids);
+  const dates = patch.date ? await planDates(wanted, patch.date, viewer) : null;
+
   let updated = 0;
-  for (const id of new Set(ids)) {
+  for (const id of wanted) {
+    const takenAt = dates?.get(id);
     const next = await mediaRepository.update(id, (record) =>
       isVisibleTo(record, viewer) && canManage(viewer, record.visibility)
         ? {
             ...record,
             visibility: patch.visibility ?? record.visibility,
             eventId: patch.eventId === undefined ? record.eventId : patch.eventId,
-            // Saved in one fixed form: lists are sorted by comparing these texts.
-            takenAt: patch.takenAt ? new Date(patch.takenAt).toISOString() : record.takenAt,
+            takenAt: takenAt ?? record.takenAt,
+            takenAtSource: takenAt ? 'manual' : record.takenAtSource,
           }
         : null,
     );

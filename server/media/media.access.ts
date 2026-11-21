@@ -20,3 +20,12 @@ export function isVisibleTo(record: MediaRecord, viewer: Viewer): boolean {
 export function canReviewDeleted(viewer: Viewer): boolean {
   return viewer.role === 'superadmin';
 }
+
+/**
+ * True for items that arrived without a date of their own, so the upload time stands in for it.
+ * Staff filter the library by this to find what the date editor should be pointed at. Items stored
+ * before the source was recorded are left out: there is no way to tell what happened to them.
+ */
+export function needsDate(record: MediaRecord): boolean {
+  return record.takenAtSource === 'none';
+}

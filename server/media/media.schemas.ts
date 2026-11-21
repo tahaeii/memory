@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { t } from '@i18n';
-import { takenAtSchema } from '@contracts/schemas/media';
+import { dateChangeSchema } from '@contracts/schemas/media';
 import { ID_PATTERN } from '@server/lib/ids';
 
 const id = z.string().regex(ID_PATTERN, t('validation.invalidId'));
 const visibility = z.enum(['public', 'private']);
+/** A switch in a query string: `?deleted=true`. */
+const flag = z.enum(['true', 'false']).transform((value) => value === 'true');
 
 export const listQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(120).default(60),
@@ -13,11 +15,9 @@ export const listQuerySchema = z.object({
   year: z.coerce.number().int().min(1990).max(2100).optional(),
   visibility: visibility.optional(),
   kind: z.enum(['photo', 'video']).optional(),
-  deleted: z
-    .enum(['true', 'false'])
-    .transform((value) => value === 'true')
-    .optional(),
+  deleted: flag.optional(),
   deletedBy: id.optional(),
+  needsDate: flag.optional(),
 });
 
 export const uploadQuerySchema = z.object({
@@ -41,10 +41,10 @@ export const bulkPatchSchema = z
     ids: z.array(id).min(1).max(500),
     visibility: visibility.optional(),
     eventId: id.nullable().optional(),
-    takenAt: takenAtSchema.optional(),
+    date: dateChangeSchema.optional(),
   })
   .refine(
-    (value) => value.visibility !== undefined || value.eventId !== undefined || value.takenAt !== undefined,
+    (value) => value.visibility !== undefined || value.eventId !== undefined || value.date !== undefined,
     t('validation.nothingToUpdate'),
   );
 

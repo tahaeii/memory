@@ -1,5 +1,6 @@
 export type {
   BulkMediaPatch,
+  DateChange,
   DeletionDto,
   LibrarySummaryDto,
   MediaDto,
@@ -7,6 +8,7 @@ export type {
   MediaKind,
   MediaPageDto,
   MediaVariantDto,
+  TakenAtSource,
   VariantName,
   VideoDto,
   Visibility,

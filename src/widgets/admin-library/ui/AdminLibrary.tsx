@@ -25,11 +25,14 @@ import { useSelection } from '@/shared/lib/use-selection';
 import { Button } from '@/shared/ui/Button';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { EmptyState } from '@/shared/ui/EmptyState';
+import { Notice } from '@/shared/ui/Notice';
 import { Select, type SelectOption } from '@/shared/ui/select';
 
 interface AdminLibraryProps {
   initial: MediaPageDto;
   events: EventDto[];
+  /** How many items arrived without a date of their own, for the shortcut to them. */
+  needsDateCount: number;
   /** Increase to make the library reload (after uploads or edits elsewhere). */
   version: number;
   onChanged: () => void;
@@ -47,15 +50,27 @@ const VISIBILITY_OPTIONS: Array<SelectOption<'' | Visibility>> = [
   { value: 'private', label: t('admin.library.privateOnly') },
 ];
 
+/** "Needs a date" finds the items that reached the archive without one of their own. */
+const DATE_OPTIONS: Array<SelectOption<'' | 'needs'>> = [
+  { value: '', label: t('admin.library.anyDate') },
+  { value: 'needs', label: t('admin.library.needsDate') },
+];
+
 /** Every item in a square grid with multi-select, bulk actions and the viewer. */
-export function AdminLibrary({ initial, events, version, onChanged }: AdminLibraryProps) {
+export function AdminLibrary({ initial, events, needsDateCount, version, onChanged }: AdminLibraryProps) {
   const { role, privateAccess } = useSession();
   const [eventSlug, setEventSlug] = useState('');
   const [visibility, setVisibility] = useState<'' | Visibility>('');
   const [kind, setKind] = useState<'' | MediaKind>('');
+  const [dated, setDated] = useState<'' | 'needs'>('');
   const filters = useMemo(
-    () => ({ event: eventSlug || undefined, visibility: visibility || undefined, kind: kind || undefined }),
-    [eventSlug, visibility, kind],
+    () => ({
+      event: eventSlug || undefined,
+      visibility: visibility || undefined,
+      kind: kind || undefined,
+      needsDate: dated === 'needs' || undefined,
+    }),
+    [eventSlug, visibility, kind, dated],
   );
   const { items, total, hasMore, loading, error, loadMore, sentinelRef, replace } = useInfiniteMedia(
     initial,
@@ -69,6 +84,11 @@ export function AdminLibrary({ initial, events, version, onChanged }: AdminLibra
   const mutations = useMediaMutations(onChanged);
   const ids = selection.ids;
   const wording = deleteWording(role, ids.length);
+  // The date editor works on what is selected, or on the open item when nothing is.
+  const chosen = useMemo(
+    () => items.filter((item) => selection.selected.has(item.id)),
+    [items, selection.selected],
+  );
 
   useVideoStatus(items, replace);
 
@@ -104,6 +124,14 @@ export function AdminLibrary({ initial, events, version, onChanged }: AdminLibra
             options={VISIBILITY_OPTIONS}
           />
         )}
+        <Select
+          label={t('admin.library.filterDate')}
+          size='sm'
+          className='w-full sm:w-40'
+          value={dated}
+          onChange={setDated}
+          options={DATE_OPTIONS}
+        />
         <span className='text-muted text-sm tabular-nums'>{plural('admin.library.items', total)}</span>
         <div className='ml-auto flex gap-2'>
           <Button variant='secondary' size='sm' onClick={selection.selectAll}>
@@ -111,6 +139,20 @@ export function AdminLibrary({ initial, events, version, onChanged }: AdminLibra
           </Button>
         </div>
       </div>
+
+      {needsDateCount > 0 && dated !== 'needs' && (
+        <div className='mb-5'>
+          <Notice tone='info'>
+            {plural('admin.library.needsDateHint', needsDateCount)}{' '}
+            <button
+              type='button'
+              onClick={() => setDated('needs')}
+              className='link-underline font-medium underline'>
+              {t('admin.library.needsDate')}
+            </button>
+          </Notice>
+        </div>
+      )}
 
       {items.length === 0 && !loading ? (
         <EmptyState title={t('admin.library.emptyTitle')}>{t('admin.library.emptyText')}</EmptyState>
@@ -143,8 +185,7 @@ export function AdminLibrary({ initial, events, version, onChanged }: AdminLibra
       />
 
       <EditDateDialog
-        ids={ids}
-        takenAt={items.find((item) => item.id === ids[0])?.takenAt ?? ''}
+        items={chosen}
         open={editingDate}
         onClose={() => setEditingDate(false)}
         onSaved={() => {

@@ -37,6 +37,12 @@ export function describeMedia(item: MediaDto, staff: boolean): DetailRow[] {
         : { label: t('viewer.details.access'), value: t('viewer.details.public'), tone: 'public' },
       { label: t('viewer.details.file'), value: item.name },
     );
+    // Where the date came from, so an admin can tell a real capture time from a stand-in.
+    if (item.takenAtSource)
+      rows.push({
+        label: t('media.date.source.label'),
+        value: t(`media.date.source.${item.takenAtSource}`),
+      });
   }
   if (item.deletion)
     rows.push({

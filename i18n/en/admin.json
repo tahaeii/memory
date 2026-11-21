@@ -66,13 +66,20 @@
     "allAccess": "Public and private",
     "publicOnly": "Public only",
     "privateOnly": "Private only",
+    "filterDate": "Filter by date",
+    "anyDate": "Any date",
+    "needsDate": "Needs a date",
     "items": {
       "one": "{count} item",
       "other": "{count} items"
     },
     "selectLoaded": "Select loaded",
     "emptyTitle": "Nothing here",
-    "emptyText": "Upload photos or videos, or change the filters."
+    "emptyText": "Upload photos or videos, or change the filters.",
+    "needsDateHint": {
+      "one": "{count} item arrived without a date of its own.",
+      "other": "{count} items arrived without a date of their own."
+    }
   },
   "deleted": {
     "filterAdmin": "Filter by admin",

@@ -51,10 +51,46 @@
   "date": {
     "title": "Change date and time",
     "hint": "Shown in the gallery and used to sort it. Use this when the date is missing or wrong.",
-    "hintMany": "All {count} selected items get this same day and time.",
+    "hintMany": "Changing {count} items at once.",
+    "mode": "What to do",
+    "modes": {
+      "set": "Give them all one date",
+      "shift": "Move them all by the same amount",
+      "spread": "Spread them out from a date"
+    },
+    "explain": {
+      "set": "Every selected item ends up at the same day and time.",
+      "shift": "Each item moves by the same amount, so their order and the gaps between them stay as they are. This is the one for a camera whose clock was wrong.",
+      "spread": "The oldest item starts at this moment and the others follow one gap apart, in the order they have now. For files that carried no date at all."
+    },
     "day": "Day",
+    "startDay": "First day",
     "dayLabel": "Day the item was taken",
     "time": "Time",
+    "towards": "Move them",
+    "later": "Later",
+    "earlier": "Earlier",
+    "amount": "By",
+    "unit": "Unit",
+    "gap": "Gap",
+    "gapUnit": "Unit",
+    "units": {
+      "seconds": "Seconds",
+      "minutes": "Minutes",
+      "hours": "Hours",
+      "days": "Days"
+    },
+    "resultOne": "They all end up at {moment}.",
+    "resultRange": "They end up between {first} and {last}.",
+    "outOfRange": "That would take an item outside 1990 to today.",
+    "source": {
+      "label": "Date from",
+      "exif": "the camera",
+      "name": "the file name",
+      "file": "the file's own time",
+      "none": "nothing — the upload time stands in",
+      "manual": "an admin"
+    },
     "save": "Save"
   },
   "delete": {

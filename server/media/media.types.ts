@@ -1,4 +1,4 @@
-import type { MediaKind, VideoStatus, Visibility } from '@contracts/media';
+import type { MediaKind, TakenAtSource, VideoStatus, Visibility } from '@contracts/media';
 
 export interface VideoInfo {
   /** Seconds; 0 when unknown. */
@@ -30,6 +30,8 @@ export interface MediaRecord {
   width: number;
   height: number;
   takenAt: string;
+  /** Where `takenAt` came from. Missing on items stored before it was recorded. */
+  takenAtSource?: TakenAtSource;
   createdAt: string;
   visibility: Visibility;
   eventId: string | null;

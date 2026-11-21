@@ -45,7 +45,10 @@
     "invalid": "That date and time are not valid.",
     "dateRequired": "Choose the day.",
     "timeRequired": "Enter the time, for example 18:42.",
-    "range": "Choose a day between 1990 and today."
+    "range": "Choose a day between 1990 and today.",
+    "shiftZero": "Enter a whole number of units, more than zero.",
+    "shiftRange": "That is too far. Keep the move under fifty years.",
+    "gapRange": "Choose a gap between one second and one week."
   },
   "nothingToUpdate": "Nothing to update.",
   "invalidId": "That id is not valid.",

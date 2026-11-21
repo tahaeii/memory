@@ -3,6 +3,50 @@ export type MediaKind = 'photo' | 'video';
 export type VariantName = 'thumb' | 'medium' | 'large';
 export type VideoStatus = 'processing' | 'ready' | 'failed';
 
+/**
+ * Where the date of an item came from, so staff can find the ones that need a real date:
+ * `exif` the camera wrote it, `name` the file name carried it, `file` the file's last-modified time,
+ * `none` nothing was found and the upload time was used, `manual` an admin set it by hand.
+ */
+export const TAKEN_AT_SOURCES = ['exif', 'name', 'file', 'none', 'manual'] as const;
+export type TakenAtSource = (typeof TAKEN_AT_SOURCES)[number];
+
+/** Largest move the date editor accepts, in seconds (about fifty years either way). */
+export const MAX_DATE_SHIFT_SECONDS = 1_576_800_000;
+
+/** Nothing in an archive of photographs is older than this, and nothing was taken tomorrow. */
+export const FIRST_PLAUSIBLE_YEAR = 1990;
+const DAY_MS = 86_400_000;
+
+/**
+ * Whether an ISO timestamp is a moment a photo could really have been taken: a day that exists,
+ * not before 1990 and not in the future. Used by the schemas and when dates are moved in bulk.
+ */
+export function isBelievableMoment(iso: string): boolean {
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return false;
+  const date = new Date(time);
+  // 31 February would roll over into March: the day must stay the same.
+  return (
+    date.toISOString().slice(0, 10) === iso.slice(0, 10) &&
+    date.getUTCFullYear() >= FIRST_PLAUSIBLE_YEAR &&
+    time <= Date.now() + DAY_MS
+  );
+}
+
+/** Largest gap between two items when dates are spread, in seconds (a week). */
+export const MAX_DATE_GAP_SECONDS = 604_800;
+
+/**
+ * How to change when items were taken.
+ * `set` gives every item the same moment; `shift` moves each item by the same amount and so keeps
+ * their order and spacing; `spread` lays them out from one moment, oldest first, with a fixed gap.
+ */
+export type DateChange =
+  | { mode: 'set'; at: string }
+  | { mode: 'shift'; seconds: number }
+  | { mode: 'spread'; from: string; gapSeconds: number };
+
 export interface MediaVariantDto {
   url: string;
   /** Real pixel width of the file (used for srcset). */
@@ -36,6 +80,8 @@ export interface MediaDto {
   height: number;
   /** ISO timestamp of when the photo or video was taken. */
   takenAt: string;
+  /** Where that date came from. Only sent to staff; null for items stored before it was recorded. */
+  takenAtSource: TakenAtSource | null;
   visibility: Visibility;
   event: { slug: string; title: string } | null;
   /** Tiny base64 WebP shown while the real image loads. */
@@ -65,6 +111,8 @@ export interface MediaFilters {
   deleted?: boolean;
   /** With `deleted`: only items deleted by this user id. */
   deletedBy?: string;
+  /** Staff only: only items that reached the archive without a date of their own. */
+  needsDate?: boolean;
 }
 
 export interface LibrarySummaryDto {
@@ -78,11 +126,13 @@ export interface LibrarySummaryDto {
   totalBytes: number;
   /** Items admins deleted that wait for the super admin. Only filled for the super admin. */
   deletedCount: number;
+  /** Items that arrived without a date of their own. Only filled for staff. */
+  needsDateCount: number;
 }
 
 export interface BulkMediaPatch {
   visibility?: Visibility;
   eventId?: string | null;
-  /** ISO timestamp: sets when the items were taken (the viewer edits one item at a time). */
-  takenAt?: string;
+  /** Sets, moves or spreads when the items were taken. */
+  date?: DateChange;
 }

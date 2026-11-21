@@ -46,8 +46,7 @@ export function MediaAdminActions({ item, onUpdated, onDateChanged, onDeleted }:
         <Trash2 className='size-5' />
       </IconButton>
       <EditDateDialog
-        ids={[item.id]}
-        takenAt={item.takenAt}
+        items={[item]}
         open={editingDate}
         onClose={() => setEditingDate(false)}
         onSaved={() => {

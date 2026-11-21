@@ -17,7 +17,7 @@ export function useInfiniteMedia(
   /** Items per request when loading more (the server default when omitted). */
   pageSize?: number,
 ) {
-  const { event, year, visibility, kind, deleted, deletedBy } = filters;
+  const { event, year, visibility, kind, deleted, deletedBy, needsDate } = filters;
   const [items, setItems] = useState<MediaDto[]>(initial?.items ?? []);
   const [cursor, setCursor] = useState<string | null>(initial?.nextCursor ?? null);
   const [total, setTotal] = useState(initial?.total ?? 0);
@@ -29,7 +29,16 @@ export function useInfiniteMedia(
   const generation = useRef(0);
   // The filters the current list was loaded for. The first page comes from the server, so nothing is
   // fetched until the filters or the reload token change (also safe when effects run twice in dev).
-  const loadedKey = JSON.stringify([event, year, visibility, kind, deleted, deletedBy, reloadToken]);
+  const loadedKey = JSON.stringify([
+    event,
+    year,
+    visibility,
+    kind,
+    deleted,
+    deletedBy,
+    needsDate,
+    reloadToken,
+  ]);
   const lastKey = useRef(initial !== null ? loadedKey : null);
 
   const reload = useCallback(async () => {
@@ -46,6 +55,7 @@ export function useInfiniteMedia(
         kind,
         deleted,
         deletedBy,
+        needsDate,
         limit: pageSize,
       });
       if (current !== generation.current) return;
@@ -57,7 +67,7 @@ export function useInfiniteMedia(
     } finally {
       if (current === generation.current) setLoading(false);
     }
-  }, [event, year, visibility, kind, deleted, deletedBy, pageSize]);
+  }, [event, year, visibility, kind, deleted, deletedBy, needsDate, pageSize]);
 
   const loadMore = useCallback(async () => {
     if (!cursor || busy.current) return;
@@ -73,6 +83,7 @@ export function useInfiniteMedia(
         kind,
         deleted,
         deletedBy,
+        needsDate,
         cursor,
         limit: pageSize,
       });
@@ -85,7 +96,7 @@ export function useInfiniteMedia(
       busy.current = false;
       if (current === generation.current) setLoading(false);
     }
-  }, [cursor, event, year, visibility, kind, deleted, deletedBy, pageSize]);
+  }, [cursor, event, year, visibility, kind, deleted, deletedBy, needsDate, pageSize]);
 
   /** Swaps in newer copies of items that are already in the list (matched by id). */
   const replace = useCallback((updated: MediaDto[]) => {

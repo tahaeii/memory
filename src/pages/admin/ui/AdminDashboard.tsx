@@ -124,7 +124,13 @@ export function AdminDashboard({
             <Panel
               title={t('admin.sections.library.title')}
               description={t('admin.sections.library.description')}>
-              <AdminLibrary initial={firstPage} events={events} version={version} onChanged={changed} />
+              <AdminLibrary
+                initial={firstPage}
+                events={events}
+                needsDateCount={summary.needsDateCount}
+                version={version}
+                onChanged={changed}
+              />
             </Panel>
           </Section>
           <Section id='upload' current={current}>
