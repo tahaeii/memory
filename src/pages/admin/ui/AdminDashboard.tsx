@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Upload } from 'lucide-react';
 import { t } from '@i18n';
 import { rich } from '@i18n/rich';
+import type { SiteSettingsDto } from '@contracts/settings';
 import type { EventDto } from '@/entities/event';
 import type { LibrarySummaryDto, MediaPageDto } from '@/entities/media';
 import { roleLabel } from '@/entities/session';
@@ -37,6 +38,8 @@ interface AdminDashboardProps {
   passcode: PasscodeStatusDto | null;
   /** What admins deleted; only loaded for the super admin. */
   deletedPage: MediaPageDto | null;
+  /** The site-wide switches; only loaded for the super admin. */
+  site: SiteSettingsDto | null;
 }
 
 /** One dashboard section. Every section stays mounted, so a half-filled form survives a look elsewhere. */
@@ -57,6 +60,7 @@ export function AdminDashboard({
   users,
   passcode,
   deletedPage,
+  site,
 }: AdminDashboardProps) {
   const router = useRouter();
   const isSuperAdmin = account.role === 'superadmin';
@@ -175,7 +179,7 @@ export function AdminDashboard({
             </Section>
           )}
           <Section id='settings' current={current}>
-            <SettingsSection account={account} passcode={passcode} />
+            <SettingsSection account={account} passcode={passcode} site={site} />
           </Section>
         </div>
       </div>

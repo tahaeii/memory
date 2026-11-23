@@ -53,5 +53,8 @@
   "nothingToUpdate": "Nothing to update.",
   "invalidId": "That id is not valid.",
   "invalidRequest": "The request is not valid.",
-  "invalidJson": "The request body must be valid JSON."
+  "invalidJson": "The request body must be valid JSON.",
+  "settings": {
+    "audience": "Choose who this is for."
+  }
 }

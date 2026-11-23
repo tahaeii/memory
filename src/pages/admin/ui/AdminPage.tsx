@@ -4,6 +4,7 @@ import { loadMediaPage, loadSummary } from '@/entities/media/server';
 import { loadAccount, loadPasscodeStatus, loadUsers } from '@/entities/user/server';
 import { getServerViewer } from '@/shared/api/server-session';
 import { getSiteConfig } from '@/shared/config/site.server';
+import { getSiteSettings } from '@server/settings/settings.service';
 import { Container } from '@/shared/ui/Container';
 import { AdminDashboard } from './AdminDashboard';
 
@@ -14,13 +15,14 @@ export async function AdminPage() {
 
   const isSuperAdmin = viewer.role === 'superadmin';
   const { friendsEnabled } = await getSiteConfig();
-  const [summary, firstPage, events, users, passcode, deletedPage] = await Promise.all([
+  const [summary, firstPage, events, users, passcode, deletedPage, site] = await Promise.all([
     loadSummary(),
     loadMediaPage({ limit: 60 }),
     loadEvents(),
     isSuperAdmin ? loadUsers() : Promise.resolve(null),
     friendsEnabled && viewer.privateAccess ? loadPasscodeStatus() : Promise.resolve(null),
     isSuperAdmin ? loadMediaPage({ limit: 60, deleted: true }) : Promise.resolve(null),
+    isSuperAdmin ? getSiteSettings() : Promise.resolve(null),
   ]);
   return (
     <Container className='py-8 sm:py-10'>
@@ -32,6 +34,7 @@ export async function AdminPage() {
         users={users}
         passcode={passcode}
         deletedPage={deletedPage}
+        site={site}
       />
     </Container>
   );

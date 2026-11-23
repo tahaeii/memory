@@ -1,0 +1,25 @@
+{
+  "album": {
+    "event": "Download the event",
+    "gallery": "Download everything",
+    "selection": "Download",
+    "working": "Starting…",
+    "amount": "{count} files, about {size}",
+    "hint": "One ZIP file, written as it is sent. Keep the tab open until it finishes.",
+    "failed": "The download could not be started."
+  },
+  "settings": {
+    "title": "Downloads",
+    "description": "Admins can always download a whole album. This says how much further that goes.",
+    "label": "Who may download a whole album",
+    "audiences": {
+      "staff": "Admins only",
+      "friends": "Admins and friends with the passcode",
+      "everyone": "Anyone who can see the album"
+    },
+    "help": "Everyone only ever receives what they are allowed to see: a visitor's archive never holds a private item. Admins get the files exactly as they were uploaded; everyone else gets the web-sized copies.",
+    "friendsOff": "The friends area is switched off on this server, so this is the same as admins only.",
+    "save": "Save",
+    "saved": "Saved."
+  }
+}

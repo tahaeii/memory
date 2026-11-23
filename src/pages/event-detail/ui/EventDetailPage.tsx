@@ -5,6 +5,7 @@ import { t } from '@i18n';
 import { loadEvent } from '@/entities/event/server';
 import { MediaImage } from '@/entities/media';
 import { loadMediaPage } from '@/entities/media/server';
+import { DownloadAlbumButton } from '@/features/download-album';
 import { formatDay, formatMediaCount } from '@/shared/lib/format';
 import { Container } from '@/shared/ui/Container';
 import { MediaGallery } from '@/widgets/media-gallery';
@@ -45,6 +46,14 @@ export async function EventDetailPage({ params }: { params: Promise<{ slug: stri
           {event.description && (
             <p className='text-muted mt-4 max-w-2xl text-lg leading-relaxed'>{event.description}</p>
           )}
+          <div className='mt-6'>
+            <DownloadAlbumButton
+              request={{ event: slug }}
+              label='event'
+              items={page.total}
+              bytes={event.bytes || undefined}
+            />
+          </div>
         </Container>
       </section>
       <Container>

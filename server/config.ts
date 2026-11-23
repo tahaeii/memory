@@ -31,6 +31,14 @@ export function maxVideoBytes(): number {
   return readPositive('MAX_VIDEO_UPLOAD_MB', 2048) * MB;
 }
 
+/**
+ * Most items one archive may hold (MAX_ARCHIVE_ITEMS, default 2000). It is a guard against a
+ * single request asking the server to read the whole library twice, not a storage limit.
+ */
+export function maxArchiveItems(): number {
+  return Math.floor(readPositive('MAX_ARCHIVE_ITEMS', 2000));
+}
+
 /** Optional fixed signing secret. Without it a random secret is created once and kept in settings.json. */
 export function sessionSecretFromEnv(): string | undefined {
   const value = read('SESSION_SECRET');

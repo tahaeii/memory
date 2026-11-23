@@ -5,12 +5,15 @@ import { CalendarClock, Trash2 } from 'lucide-react';
 import { plural, t } from '@i18n';
 import type { EventDto } from '@/entities/event';
 import type { Visibility } from '@/entities/media';
+import { DownloadAlbumButton } from '@/features/download-album';
 import { Button } from '@/shared/ui/Button';
 import { FloatingBar } from '@/shared/ui/FloatingBar';
 import { Select } from '@/shared/ui/select';
 
 interface SelectionBarProps {
   count: number;
+  /** The selected items, so they can be downloaded as one archive. */
+  ids: readonly string[];
   events: EventDto[];
   busy: boolean;
   /** Only staff with private access can change who sees an item. */
@@ -28,6 +31,7 @@ const NO_EVENT = 'none';
 /** Floating toolbar shown while items are selected in the admin library. */
 export function SelectionBar({
   count,
+  ids,
   events,
   busy,
   canChangeVisibility,
@@ -71,6 +75,7 @@ export function SelectionBar({
       <Button size='sm' variant='secondary' disabled={busy} onClick={onDate}>
         <CalendarClock className='size-4' /> {t('media.selection.changeDate')}
       </Button>
+      <DownloadAlbumButton request={{ ids }} label='selection' size='sm' />
       <Button size='sm' variant='danger' disabled={busy} onClick={onDelete}>
         <Trash2 className='size-4' /> {t('media.delete.confirm')}
       </Button>

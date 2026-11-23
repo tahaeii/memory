@@ -3,6 +3,7 @@ import { plural, t } from '@i18n';
 import { loadEvents } from '@/entities/event/server';
 import type { MediaFilters } from '@/entities/media';
 import { loadMediaPage, loadSummary } from '@/entities/media/server';
+import { DownloadAlbumButton } from '@/features/download-album';
 import { GalleryFilters, galleryHref } from '@/features/filter-media';
 import { getServerSession } from '@/shared/api/server-session';
 import { cn } from '@/shared/lib/cn';
@@ -29,8 +30,18 @@ export async function GalleryPage({ searchParams }: { searchParams: SearchParams
 
   return (
     <Container className='py-10 sm:py-12'>
-      <h1 className='type-title'>{t('gallery.title')}</h1>
-      <p className='text-muted mt-2'>{describe(page.total, filters, summary.videoCount > 0)}</p>
+      <div className='flex flex-wrap items-start justify-between gap-x-6 gap-y-3'>
+        <div>
+          <h1 className='type-title'>{t('gallery.title')}</h1>
+          <p className='text-muted mt-2'>{describe(page.total, filters, summary.videoCount > 0)}</p>
+        </div>
+        <DownloadAlbumButton
+          request={filters}
+          label='gallery'
+          items={page.total}
+          bytes={summary.totalBytes || undefined}
+        />
+      </div>
       <div className='mt-7'>
         <GalleryFilters
           years={summary.years}

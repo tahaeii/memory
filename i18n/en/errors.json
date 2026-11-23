@@ -58,5 +58,10 @@
     "diskFull": "The server is out of disk space.",
     "generic": "Something went wrong on the server."
   },
-  "notFound": "Not found"
+  "notFound": "Not found",
+  "archive": {
+    "notAllowed": "Downloading a whole album is not switched on for you.",
+    "tooMany": "That is more than {limit} items. Download a single event, or a year at a time.",
+    "empty": "There is nothing here to download."
+  }
 }

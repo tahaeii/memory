@@ -174,6 +174,7 @@ export function AdminLibrary({ initial, events, needsDateCount, version, onChang
 
       <SelectionBar
         count={ids.length}
+        ids={ids}
         events={events}
         busy={mutations.busy}
         canChangeVisibility={privateAccess}

@@ -1,5 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import type { HeroStyle } from '@contracts/branding';
+import {
+  DEFAULT_SITE_SETTINGS,
+  isContributorAudience,
+  isDownloadAudience,
+  type SiteSettingsDto,
+} from '@contracts/settings';
 import type { PasscodeStatusDto } from '@contracts/user';
 import { hashPassword, verifyPassword } from '@server/auth/password';
 import { sessionSecretFromEnv } from '@server/config';
@@ -27,6 +33,8 @@ interface SettingsRecord {
   friendsPasscodeHash?: string;
   friendsPasscodeUpdatedAt?: string | null;
   branding?: BrandingRecord;
+  /** The site-wide switches. Missing or unknown values fall back to the defaults. */
+  site?: Partial<SiteSettingsDto>;
 }
 
 export interface Settings {
@@ -84,6 +92,31 @@ export async function setFriendsPasscode(passcode: string): Promise<PasscodeStat
 
 export async function getPasscodeStatus(): Promise<PasscodeStatusDto> {
   return { updatedAt: (await getSettings()).friendsPasscodeUpdatedAt };
+}
+
+/**
+ * The site-wide switches, with anything missing or no longer known replaced by its default, so an
+ * older or hand-edited settings file can never widen access by accident.
+ */
+export async function getSiteSettings(): Promise<SiteSettingsDto> {
+  const stored = (await store.read()).site ?? {};
+  return {
+    albumDownloads: isDownloadAudience(stored.albumDownloads)
+      ? stored.albumDownloads
+      : DEFAULT_SITE_SETTINGS.albumDownloads,
+    contributions: isContributorAudience(stored.contributions)
+      ? stored.contributions
+      : DEFAULT_SITE_SETTINGS.contributions,
+  };
+}
+
+/** Replaces the site-wide switches and returns what is now in force. */
+export async function setSiteSettings(next: SiteSettingsDto): Promise<SiteSettingsDto> {
+  await getSettings();
+  await store.update((draft) => {
+    draft.site = { albumDownloads: next.albumDownloads, contributions: next.contributions };
+  });
+  return getSiteSettings();
 }
 
 export async function getBrandingRecord(): Promise<BrandingRecord> {

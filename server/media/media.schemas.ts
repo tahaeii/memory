@@ -49,3 +49,21 @@ export const bulkPatchSchema = z
   );
 
 export const idsSchema = z.object({ ids: z.array(id).min(1).max(500) });
+
+/**
+ * What a bulk download may ask for: one event, one year, one kind, one access level, or a list of
+ * ids. The list is short on purpose: it travels in the address, which proxies refuse past a few
+ * kilobytes, and a whole album is asked for by its event instead.
+ */
+export const archiveQuerySchema = z.object({
+  event: z.string().max(80).optional(),
+  year: z.coerce.number().int().min(1990).max(2100).optional(),
+  kind: z.enum(['photo', 'video']).optional(),
+  visibility: visibility.optional(),
+  ids: z
+    .string()
+    .max(2600)
+    .transform((value) => value.split(',').filter(Boolean))
+    .pipe(z.array(id).min(1).max(200))
+    .optional(),
+});

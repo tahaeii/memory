@@ -14,6 +14,7 @@ import type { EventRecord } from './event.types';
 interface EventStats {
   photos: number;
   videos: number;
+  bytes: number;
   cover: MediaRecord;
 }
 
@@ -26,6 +27,7 @@ function toDto(event: EventRecord, stats: EventStats | undefined, viewer: Viewer
     date: event.date,
     photoCount: stats?.photos ?? 0,
     videoCount: stats?.videos ?? 0,
+    bytes: isStaff(viewer) ? (stats?.bytes ?? 0) : 0,
     cover: stats ? toMediaDto(stats.cover, event, viewer, null) : null,
   };
 }
@@ -39,9 +41,10 @@ export async function listEvents(viewer: Viewer): Promise<EventDto[]> {
   const stats = new Map<string, EventStats>();
   for (const item of items) {
     if (!item.eventId || !isVisibleTo(item, viewer)) continue;
-    const entry = stats.get(item.eventId) ?? { photos: 0, videos: 0, cover: item };
+    const entry = stats.get(item.eventId) ?? { photos: 0, videos: 0, bytes: 0, cover: item };
     if (item.kind === 'video') entry.videos += 1;
     else entry.photos += 1;
+    entry.bytes += item.bytes;
     stats.set(item.eventId, entry);
   }
   return events
