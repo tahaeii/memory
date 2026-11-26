@@ -12,6 +12,8 @@ export function toMediaDto(
   event: { slug: string; title: string } | null,
   viewer: Viewer,
   progress: number | null,
+  /** The event the sender of a contribution suggested, when it is not the one it already has. */
+  suggested?: { id: string; title: string } | null,
 ): MediaDto {
   const staff = isStaff(viewer);
   const variants = {} as Record<VariantName, MediaVariantDto>;
@@ -44,6 +46,15 @@ export function toMediaDto(
     deletion:
       record.deleted && viewer.role === 'superadmin'
         ? { at: record.deleted.at, by: record.deleted.username }
+        : null,
+    review:
+      record.review && staff
+        ? {
+            at: record.review.at,
+            from: record.review.from,
+            note: record.review.note,
+            event: suggested ?? null,
+          }
         : null,
   };
 }

@@ -15,7 +15,7 @@ export async function AdminPage() {
 
   const isSuperAdmin = viewer.role === 'superadmin';
   const { friendsEnabled } = await getSiteConfig();
-  const [summary, firstPage, events, users, passcode, deletedPage, site] = await Promise.all([
+  const [summary, firstPage, events, users, passcode, deletedPage, site, pendingPage] = await Promise.all([
     loadSummary(),
     loadMediaPage({ limit: 60 }),
     loadEvents(),
@@ -23,6 +23,7 @@ export async function AdminPage() {
     friendsEnabled && viewer.privateAccess ? loadPasscodeStatus() : Promise.resolve(null),
     isSuperAdmin ? loadMediaPage({ limit: 60, deleted: true }) : Promise.resolve(null),
     isSuperAdmin ? getSiteSettings() : Promise.resolve(null),
+    loadMediaPage({ limit: 60, pending: true }),
   ]);
   return (
     <Container className='py-8 sm:py-10'>
@@ -35,6 +36,7 @@ export async function AdminPage() {
         passcode={passcode}
         deletedPage={deletedPage}
         site={site}
+        pendingPage={pendingPage}
       />
     </Container>
   );

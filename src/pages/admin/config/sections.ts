@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   Images,
+  Inbox,
   Palette,
   Settings,
   Trash2,
@@ -15,6 +16,7 @@ export const SECTIONS = [
   { id: 'library', label: t('admin.sections.library.label'), icon: Images, superAdminOnly: false },
   { id: 'upload', label: t('admin.sections.upload.label'), icon: Upload, superAdminOnly: false },
   { id: 'events', label: t('admin.sections.events.label'), icon: CalendarDays, superAdminOnly: false },
+  { id: 'review', label: t('contribute.review.label'), icon: Inbox, superAdminOnly: false },
   { id: 'deleted', label: t('admin.sections.deleted.label'), icon: Trash2, superAdminOnly: true },
   { id: 'admins', label: t('admin.sections.admins.label'), icon: Users, superAdminOnly: true },
   { id: 'branding', label: t('admin.sections.branding.label'), icon: Palette, superAdminOnly: true },

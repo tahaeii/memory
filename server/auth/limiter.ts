@@ -1,4 +1,5 @@
-import { FailureLimiter } from '@server/lib/limiter';
+import { contributionsPerHour } from '@server/config';
+import { FailureLimiter, RateLimiter } from '@server/lib/limiter';
 import { singleton } from '@server/lib/singleton';
 
 /*
@@ -19,3 +20,12 @@ export const unlockLimiter = singleton('limiter-unlock', () => new FailureLimite
 export const setupLimiter = singleton('limiter-setup', () => new FailureLimiter(8, 60, WINDOW));
 /** "Current password" when staff change their own password. */
 export const passwordLimiter = singleton('limiter-password', () => new FailureLimiter(8, 60, WINDOW));
+
+/**
+ * Files one address may send in for review per hour. Unlike the limiters above this counts what
+ * went *right*: the door is open to people who have not signed in, so it has to have a width.
+ */
+export const contributionLimiter = singleton(
+  'limiter-contributions',
+  () => new RateLimiter(contributionsPerHour(), 60 * 60 * 1000),
+);

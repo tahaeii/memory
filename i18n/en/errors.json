@@ -63,5 +63,12 @@
     "notAllowed": "Downloading a whole album is not switched on for you.",
     "tooMany": "That is more than {limit} items. Download a single event, or a year at a time.",
     "empty": "There is nothing here to download."
+  },
+  "contributions": {
+    "closed": "This archive is not taking photos from visitors at the moment.",
+    "staffOnly": "Only admins can look at what visitors sent in.",
+    "queueFull": "There is a lot waiting to be looked at. Please try again later.",
+    "tooMany": "That is a lot of files in one hour. Please try again later.",
+    "tooLarge": "This file is too large to send in. The limit is {limit} MB."
   }
 }

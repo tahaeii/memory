@@ -39,6 +39,31 @@ export function maxArchiveItems(): number {
   return Math.floor(readPositive('MAX_ARCHIVE_ITEMS', 2000));
 }
 
+/**
+ * Largest file a visitor may send in for review, in bytes (MAX_CONTRIBUTION_MB, default 200).
+ * It is deliberately smaller than what staff may upload: this door is open to people who have
+ * not signed in.
+ */
+export function maxContributionBytes(): number {
+  return readPositive('MAX_CONTRIBUTION_MB', 200) * MB;
+}
+
+/**
+ * How many items may wait for staff at the same time (MAX_PENDING_CONTRIBUTIONS, default 500).
+ * Once the queue is this long, nothing more is taken in until staff have worked through it.
+ */
+export function maxPendingContributions(): number {
+  return Math.floor(readPositive('MAX_PENDING_CONTRIBUTIONS', 500));
+}
+
+/**
+ * How many files one address may send in per hour (CONTRIBUTIONS_PER_HOUR, default 60).
+ * With TRUST_PROXY=false every client counts as one address, so the limit then applies to all.
+ */
+export function contributionsPerHour(): number {
+  return Math.floor(readPositive('CONTRIBUTIONS_PER_HOUR', 60));
+}
+
 /** Optional fixed signing secret. Without it a random secret is created once and kept in settings.json. */
 export function sessionSecretFromEnv(): string | undefined {
   const value = read('SESSION_SECRET');

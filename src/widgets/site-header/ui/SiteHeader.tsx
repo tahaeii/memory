@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutGrid, Lock, LockOpen } from 'lucide-react';
+import { ImagePlus, LayoutGrid, Lock, LockOpen } from 'lucide-react';
 import { t } from '@i18n';
+import { mayContribute } from '@contracts/settings';
 import { isStaffRole, useSession } from '@/entities/session';
 import { SignOutButton } from '@/features/sign-out';
 import { ThemeToggle } from '@/features/theme-toggle';
@@ -75,6 +76,13 @@ export function SiteHeader() {
 
         <div className='flex items-center gap-1.5'>
           <ThemeToggle />
+          {/* An action, not a place, so it sits with the buttons and leaves the navigation alone. */}
+          {!settingUp && mayContribute(role, site.features.contributions) && (
+            <Link href='/contribute' className={buttonStyles('secondary', 'sm')}>
+              <ImagePlus className='size-4' />
+              <span className='hidden sm:inline'>{t('contribute.link')}</span>
+            </Link>
+          )}
           {!settingUp && role === 'guest' && site.friendsEnabled && (
             <Link href='/unlock' className={buttonStyles('secondary', 'sm')}>
               <Lock className='size-4' />

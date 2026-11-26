@@ -1,0 +1,64 @@
+{
+  "pageTitle": "Send us your photos",
+  "title": "Send us your photos",
+  "intro": "Add what you took to the archive. An admin looks at everything before it appears, so nothing you send is public right away.",
+  "closed": "This archive is not taking photos from visitors at the moment.",
+  "from": {
+    "label": "Your name",
+    "hint": "optional",
+    "help": "So the admins know who to thank. It is never shown in the gallery.",
+    "placeholder": "Leila from the design team"
+  },
+  "note": {
+    "label": "A note for the admins",
+    "hint": "optional",
+    "placeholder": "From the second day, by the water."
+  },
+  "event": {
+    "label": "Which event is this from?",
+    "none": "Not sure — let the admins decide"
+  },
+  "limit": "Up to {size} per file.",
+  "sent": {
+    "one": "{count} file is with the admins. Thank you.",
+    "other": "{count} files are with the admins. Thank you."
+  },
+  "waiting": "Nothing appears in the gallery until an admin has accepted it.",
+  "link": "Send photos",
+  "review": {
+    "label": "Review",
+    "title": "Sent in by visitors",
+    "description": "Nothing here is in the gallery yet. Accept an item to publish it, or delete it to turn it down.",
+    "emptyTitle": "Nothing waiting",
+    "emptyText": "What visitors send in waits here until you accept or refuse it.",
+    "from": "from {name}",
+    "anonymous": "no name given",
+    "suggests": "suggests {event}",
+    "accept": "Accept",
+    "acceptTitle": "Accept {count} items?",
+    "acceptBody": "They appear in the gallery at once, with the date they carry.",
+    "audience": "Who may see them",
+    "event": "Add them to",
+    "keepSuggested": "What each sender suggested",
+    "noEvent": "No event",
+    "accepted": {
+      "one": "{count} item accepted.",
+      "other": "{count} items accepted."
+    },
+    "note": "Note"
+  },
+  "settings": {
+    "label": "Who may send photos in",
+    "audiences": {
+      "off": "Nobody — the page is closed",
+      "friends": "Friends with the passcode",
+      "everyone": "Anyone who finds the page"
+    },
+    "help": {
+      "off": "The page does not exist while this is off.",
+      "friends": "People who have unlocked the private side can add photos. Everything still waits for an admin.",
+      "everyone": "Anyone can add photos, without signing in. Everything waits for an admin, and there are limits on size and on how much one visitor may send per hour."
+    },
+    "friendsOff": "The friends area is switched off on this server, so nobody can send photos in this way."
+  }
+}

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { t } from '@i18n';
 import { siteSettingsSchema } from '@contracts/schemas/settings';
-import { DOWNLOAD_AUDIENCES, type SiteSettingsDto } from '@contracts/settings';
+import { CONTRIBUTOR_AUDIENCES, DOWNLOAD_AUDIENCES, type SiteSettingsDto } from '@contracts/settings';
 import { useForm } from '@/shared/lib/form';
 import { useSite } from '@/shared/config/site-context';
 import { Button } from '@/shared/ui/Button';
@@ -17,9 +17,15 @@ const downloadOptions = DOWNLOAD_AUDIENCES.map((audience) => ({
   label: t(`download.settings.audiences.${audience}`),
 }));
 
+const contributionOptions = CONTRIBUTOR_AUDIENCES.map((audience) => ({
+  value: audience,
+  label: t(`contribute.settings.audiences.${audience}`),
+}));
+
 /**
- * Who, besides the admins, may take a whole album away as one archive. The super admin sets it;
- * the server checks it on every request, so turning it back narrows access at once.
+ * The two switches that decide what visitors may do: take a whole album away, and send photos in.
+ * The super admin sets them; the server checks them on every request, so turning one back narrows
+ * what is possible at once.
  */
 export function SiteSettingsForm({ settings }: { settings: SiteSettingsDto }) {
   const site = useSite();
@@ -32,7 +38,9 @@ export function SiteSettingsForm({ settings }: { settings: SiteSettingsDto }) {
       setSaved(true);
     },
   });
-  const changed = form.values.albumDownloads !== settings.albumDownloads;
+  const changed =
+    form.values.albumDownloads !== settings.albumDownloads ||
+    form.values.contributions !== settings.contributions;
 
   return (
     <form onSubmit={form.submit} noValidate className='space-y-4'>
@@ -54,6 +62,26 @@ export function SiteSettingsForm({ settings }: { settings: SiteSettingsDto }) {
             form.set('albumDownloads', value);
           }}
           options={downloadOptions}
+        />
+      </Field>
+      <Field
+        label={t('contribute.settings.label')}
+        error={form.errors.contributions}
+        as='group'
+        help={
+          form.values.contributions === 'friends' && !site.friendsEnabled
+            ? t('contribute.settings.friendsOff')
+            : t(`contribute.settings.help.${form.values.contributions}`)
+        }>
+        <Select
+          label={t('contribute.settings.label')}
+          className='sm:w-80'
+          value={form.values.contributions}
+          onChange={(value) => {
+            setSaved(false);
+            form.set('contributions', value);
+          }}
+          options={contributionOptions}
         />
       </Field>
       <NoticeSlot tone='error' message={form.error} />

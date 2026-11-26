@@ -15,6 +15,7 @@ export async function loadMediaPage(filters: MediaFilters & { limit: number }): 
     deleted: filters.deleted,
     deletedBy: filters.deletedBy,
     needsDate: filters.needsDate,
+    pending: filters.pending,
   });
 }
 

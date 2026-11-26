@@ -17,7 +17,7 @@ export function useInfiniteMedia(
   /** Items per request when loading more (the server default when omitted). */
   pageSize?: number,
 ) {
-  const { event, year, visibility, kind, deleted, deletedBy, needsDate } = filters;
+  const { event, year, visibility, kind, deleted, deletedBy, needsDate, pending } = filters;
   const [items, setItems] = useState<MediaDto[]>(initial?.items ?? []);
   const [cursor, setCursor] = useState<string | null>(initial?.nextCursor ?? null);
   const [total, setTotal] = useState(initial?.total ?? 0);
@@ -56,6 +56,7 @@ export function useInfiniteMedia(
         deleted,
         deletedBy,
         needsDate,
+        pending,
         limit: pageSize,
       });
       if (current !== generation.current) return;
@@ -67,7 +68,7 @@ export function useInfiniteMedia(
     } finally {
       if (current === generation.current) setLoading(false);
     }
-  }, [event, year, visibility, kind, deleted, deletedBy, needsDate, pageSize]);
+  }, [event, year, visibility, kind, deleted, deletedBy, needsDate, pending, pageSize]);
 
   const loadMore = useCallback(async () => {
     if (!cursor || busy.current) return;
@@ -84,6 +85,7 @@ export function useInfiniteMedia(
         deleted,
         deletedBy,
         needsDate,
+        pending,
         cursor,
         limit: pageSize,
       });
@@ -96,7 +98,7 @@ export function useInfiniteMedia(
       busy.current = false;
       if (current === generation.current) setLoading(false);
     }
-  }, [cursor, event, year, visibility, kind, deleted, deletedBy, needsDate, pageSize]);
+  }, [cursor, event, year, visibility, kind, deleted, deletedBy, needsDate, pending, pageSize]);
 
   /** Swaps in newer copies of items that are already in the list (matched by id). */
   const replace = useCallback((updated: MediaDto[]) => {

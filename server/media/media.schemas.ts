@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { t } from '@i18n';
+import { CONTRIBUTION_LIMITS } from '@contracts/media';
 import { dateChangeSchema } from '@contracts/schemas/media';
 import { ID_PATTERN } from '@server/lib/ids';
 
@@ -18,6 +19,7 @@ export const listQuerySchema = z.object({
   deleted: flag.optional(),
   deletedBy: id.optional(),
   needsDate: flag.optional(),
+  pending: flag.optional(),
 });
 
 export const uploadQuerySchema = z.object({
@@ -66,4 +68,30 @@ export const archiveQuerySchema = z.object({
     .transform((value) => value.split(',').filter(Boolean))
     .pipe(z.array(id).min(1).max(200))
     .optional(),
+});
+
+/**
+ * What travels with a file a visitor sends in. The name and the note are what they typed, so they
+ * are kept short and are only ever shown to staff.
+ */
+export const contributionQuerySchema = z.object({
+  name: z.string().min(1).max(255).default('upload'),
+  eventId: id.optional(),
+  from: z
+    .string()
+    .max(CONTRIBUTION_LIMITS.from, t('validation.contribution.fromLong', { max: CONTRIBUTION_LIMITS.from }))
+    .optional(),
+  note: z
+    .string()
+    .max(CONTRIBUTION_LIMITS.note, t('validation.contribution.noteLong', { max: CONTRIBUTION_LIMITS.note }))
+    .optional(),
+  /** The file's last-modified time from the browser (ms since the epoch). */
+  takenAt: z.coerce.number().int().min(0).max(4_102_444_800_000).optional(),
+});
+
+/** What staff decide about the items they accept. */
+export const approveSchema = z.object({
+  ids: z.array(id).min(1).max(200),
+  visibility: visibility.optional(),
+  eventId: id.nullable().optional(),
 });

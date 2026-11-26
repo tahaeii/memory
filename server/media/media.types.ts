@@ -8,6 +8,19 @@ export interface VideoInfo {
   error: string | null;
 }
 
+/**
+ * Set on something a visitor sent in. While it is there the item is in no list and on no page but
+ * the review section, whoever is looking.
+ */
+export interface ReviewInfo {
+  at: string;
+  /** The name the sender typed. */
+  from: string | null;
+  note: string | null;
+  /** The event the sender meant it for. Staff may change it when they accept the item. */
+  eventId: string | null;
+}
+
 /** Set when an admin deletes an item: it is hidden, not removed, until the super admin decides. */
 export interface DeletionInfo {
   at: string;
@@ -40,4 +53,6 @@ export interface MediaRecord {
   video?: VideoInfo;
   /** Only on items an admin deleted. */
   deleted?: DeletionInfo;
+  /** Only on items a visitor sent in that staff have not accepted yet. */
+  review?: ReviewInfo;
 }

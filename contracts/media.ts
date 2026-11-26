@@ -65,6 +65,21 @@ export interface VideoDto {
   error: string | null;
 }
 
+/**
+ * Set on something a visitor sent in. It stays out of every list and every page until a member of
+ * staff approves it. Only staff ever receive it.
+ */
+export interface ReviewDto {
+  /** When it arrived. */
+  at: string;
+  /** The name the sender typed, if they typed one. */
+  from: string | null;
+  /** A note from the sender. */
+  note: string | null;
+  /** The event the sender meant it for, if they chose one. */
+  event: { id: string; title: string } | null;
+}
+
 /** Who removed an item and when. Only the super admin ever receives it. */
 export interface DeletionDto {
   at: string;
@@ -93,6 +108,8 @@ export interface MediaDto {
   originalUrl: string | null;
   /** Set on items an admin deleted (shown to the super admin in "Deleted"). */
   deletion: DeletionDto | null;
+  /** Set on items a visitor sent in that are still waiting for staff. Only sent to staff. */
+  review: ReviewDto | null;
 }
 
 export interface MediaPageDto {
@@ -113,6 +130,8 @@ export interface MediaFilters {
   deletedBy?: string;
   /** Staff only: only items that reached the archive without a date of their own. */
   needsDate?: boolean;
+  /** Staff only: list what visitors sent in and nothing else. */
+  pending?: boolean;
 }
 
 export interface LibrarySummaryDto {
@@ -128,6 +147,8 @@ export interface LibrarySummaryDto {
   deletedCount: number;
   /** Items that arrived without a date of their own. Only filled for staff. */
   needsDateCount: number;
+  /** What visitors sent in and staff have not looked at yet. Only filled for staff. */
+  pendingCount: number;
 }
 
 export interface BulkMediaPatch {
@@ -136,3 +157,15 @@ export interface BulkMediaPatch {
   /** Sets, moves or spreads when the items were taken. */
   date?: DateChange;
 }
+
+/** What staff decide when they accept what a visitor sent in. */
+export interface ApproveInput {
+  ids: string[];
+  /** Who may see them from now on. Defaults to public. */
+  visibility?: Visibility;
+  /** The event they join. Left out keeps the one the sender chose; null takes them out of any. */
+  eventId?: string | null;
+}
+
+/** The most a visitor may type about what they are sending. */
+export const CONTRIBUTION_LIMITS = { from: 60, note: 300 } as const;

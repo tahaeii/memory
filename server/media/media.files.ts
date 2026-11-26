@@ -2,7 +2,7 @@ import { isStaff } from '@server/auth/access';
 import type { Viewer } from '@server/auth/viewer';
 import { ID_PATTERN } from '@server/lib/ids';
 import { originalPath, variantPath, videoPath } from '@server/storage/paths';
-import { canReviewDeleted, isVisibleTo } from './media.access';
+import { canSeeFilesOf } from './media.access';
 import { isVariantName } from './media.constants';
 import { mediaRepository } from './media.repository';
 
@@ -18,7 +18,7 @@ export interface MediaFile {
 /**
  * Resolves a media URL (/api/media/<id>/<variant>) to a file on disk. Returns null (→ 404) when the
  * id is invalid, the item does not exist, or the viewer is not allowed to see it. Files of deleted
- * items are only served to the super admin.
+ * items are only served to the super admin, and files of items a visitor sent in only to staff.
  */
 export async function locateMediaFile(
   id: string,
@@ -28,7 +28,7 @@ export async function locateMediaFile(
   if (!ID_PATTERN.test(id)) return null;
   const record = await mediaRepository.get(id);
   if (!record) return null;
-  if (record.deleted ? !canReviewDeleted(viewer) : !isVisibleTo(record, viewer)) return null;
+  if (!canSeeFilesOf(record, viewer)) return null;
   const isPublic = record.visibility === 'public';
 
   if (variant === 'original') {

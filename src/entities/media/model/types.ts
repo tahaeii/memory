@@ -1,4 +1,5 @@
 export type {
+  ApproveInput,
   BulkMediaPatch,
   DateChange,
   DeletionDto,
@@ -8,6 +9,7 @@ export type {
   MediaKind,
   MediaPageDto,
   MediaVariantDto,
+  ReviewDto,
   TakenAtSource,
   VariantName,
   VideoDto,

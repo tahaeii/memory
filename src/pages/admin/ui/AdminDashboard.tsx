@@ -19,6 +19,7 @@ import { formatCount } from '@/shared/lib/format';
 import { Button, buttonStyles } from '@/shared/ui/Button';
 import { Panel } from '@/shared/ui/Panel';
 import { AdminLibrary } from '@/widgets/admin-library';
+import { ReviewLibrary } from '@/widgets/review-library';
 import { DeletedLibrary } from '@/widgets/deleted-library';
 import { sectionsFor, type SectionId } from '../config/sections';
 import { useSection } from '../model/use-section';
@@ -40,6 +41,8 @@ interface AdminDashboardProps {
   deletedPage: MediaPageDto | null;
   /** The site-wide switches; only loaded for the super admin. */
   site: SiteSettingsDto | null;
+  /** What visitors sent in and nobody has looked at yet. */
+  pendingPage: MediaPageDto;
 }
 
 /** One dashboard section. Every section stays mounted, so a half-filled form survives a look elsewhere. */
@@ -61,6 +64,7 @@ export function AdminDashboard({
   passcode,
   deletedPage,
   site,
+  pendingPage,
 }: AdminDashboardProps) {
   const router = useRouter();
   const isSuperAdmin = account.role === 'superadmin';
@@ -82,6 +86,7 @@ export function AdminDashboard({
     library: formatCount(summary.itemCount),
     events: formatCount(events.length),
     deleted: formatCount(summary.deletedCount),
+    review: formatCount(summary.pendingCount),
     admins: users ? formatCount(users.length) : undefined,
   };
 
@@ -119,7 +124,9 @@ export function AdminDashboard({
           items={sections.map((section) => ({
             ...section,
             count: counts[section.id],
-            alert: section.id === 'deleted' && summary.deletedCount > 0,
+            alert:
+              (section.id === 'deleted' && summary.deletedCount > 0) ||
+              (section.id === 'review' && summary.pendingCount > 0),
           }))}
         />
 
@@ -149,6 +156,11 @@ export function AdminDashboard({
               title={t('admin.sections.events.title')}
               description={t('admin.sections.events.description')}>
               <EventsManager events={events} onChanged={changed} />
+            </Panel>
+          </Section>
+          <Section id='review' current={current}>
+            <Panel title={t('contribute.review.title')} description={t('contribute.review.description')}>
+              <ReviewLibrary initial={pendingPage} events={events} version={version} onChanged={changed} />
             </Panel>
           </Section>
           {deletedPage && users && (

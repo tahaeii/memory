@@ -41,3 +41,40 @@ export class FailureLimiter {
     }
   }
 }
+
+/**
+ * Counts how often something was *done* per key in a sliding window, for actions that are allowed
+ * but must not be repeated without end, such as a visitor sending photos in. `FailureLimiter`
+ * above counts the opposite: attempts that went wrong.
+ */
+export class RateLimiter {
+  private perKey = new Map<string, number[]>();
+
+  constructor(
+    private readonly maxPerKey: number,
+    private readonly windowMs: number,
+  ) {}
+
+  private recent(times: number[], now: number): number[] {
+    return times.filter((time) => now - time < this.windowMs);
+  }
+
+  /** True when this key has used up its allowance for now. */
+  isBlocked(key: string): boolean {
+    const now = Date.now();
+    const own = this.recent(this.perKey.get(key) ?? [], now);
+    if (own.length === 0) this.perKey.delete(key);
+    else this.perKey.set(key, own);
+    return own.length >= this.maxPerKey;
+  }
+
+  record(key: string): void {
+    const now = Date.now();
+    this.perKey.set(key, [...this.recent(this.perKey.get(key) ?? [], now), now]);
+    if (this.perKey.size > 5000) {
+      for (const [other, times] of this.perKey) {
+        if (this.recent(times, now).length === 0) this.perKey.delete(other);
+      }
+    }
+  }
+}

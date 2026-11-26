@@ -13,6 +13,7 @@ const summary = (patch: Partial<LibrarySummaryDto>): LibrarySummaryDto => ({
   totalBytes: 0,
   deletedCount: 0,
   needsDateCount: 0,
+  pendingCount: 0,
   ...patch,
 });
 

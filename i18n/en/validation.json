@@ -56,5 +56,9 @@
   "invalidJson": "The request body must be valid JSON.",
   "settings": {
     "audience": "Choose who this is for."
+  },
+  "contribution": {
+    "fromLong": "Keep the name under {max} characters.",
+    "noteLong": "Keep the note under {max} characters."
   }
 }

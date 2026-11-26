@@ -2,6 +2,7 @@ import admin from './en/admin.json';
 import auth from './en/auth.json';
 import branding from './en/branding.json';
 import common from './en/common.json';
+import contribute from './en/contribute.json';
 import download from './en/download.json';
 import errors from './en/errors.json';
 import events from './en/events.json';
@@ -25,6 +26,7 @@ export const messages = {
   auth,
   branding,
   common,
+  contribute,
   download,
   errors,
   events,

@@ -52,6 +52,7 @@ export async function GET(req: NextRequest) {
       deleted: query.deleted,
       deletedBy: query.deletedBy,
       needsDate: query.needsDate,
+      pending: query.pending,
     });
     return json(page);
   });

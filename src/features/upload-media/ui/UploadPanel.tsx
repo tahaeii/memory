@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { t } from '@i18n';
 import type { EventDto } from '@/entities/event';
 import type { Visibility } from '@/entities/media';
 import { useSite } from '@/shared/config/site-context';
 import { Field } from '@/shared/ui/Field';
 import { Select } from '@/shared/ui/select';
+import { uploadMedia } from '../api/upload-media';
 import { useUploadQueue } from '../model/use-upload-queue';
 import { AudiencePicker } from './AudiencePicker';
 import { DropZone } from './DropZone';
@@ -25,7 +26,12 @@ export function UploadPanel({ events, privateAccess, onFinished }: UploadPanelPr
   const [chosen, setChosen] = useState<Visibility>('public');
   const [eventId, setEventId] = useState('');
   const visibility: Visibility = privateAccess ? chosen : 'public';
-  const queue = useUploadQueue({ visibility, eventId: eventId || null }, onFinished);
+  const send = useCallback(
+    (file: File, onProgress: (ratio: number) => void) =>
+      uploadMedia(file, { visibility, eventId: eventId || null }, onProgress),
+    [visibility, eventId],
+  );
+  const queue = useUploadQueue(send, onFinished);
 
   return (
     <div className='grid gap-5 xl:grid-cols-[300px_1fr]'>
