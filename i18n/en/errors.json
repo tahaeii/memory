@@ -70,5 +70,10 @@
     "queueFull": "There is a lot waiting to be looked at. Please try again later.",
     "tooMany": "That is a lot of files in one hour. Please try again later.",
     "tooLarge": "This file is too large to send in. The limit is {limit} MB."
+  },
+  "backup": {
+    "notFound": "That backup is not here.",
+    "failed": "The backup could not be written. The server log says why.",
+    "busy": "A backup is being written already."
   }
 }

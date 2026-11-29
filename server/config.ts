@@ -1,6 +1,12 @@
 import path from 'node:path';
+import { version } from '../package.json';
 
 const MB = 1024 * 1024;
+
+/** The version of the application, as it is written into a backup's manifest. */
+export function appVersion(): string {
+  return version;
+}
 
 function read(name: string): string | undefined {
   const value = process.env[name]?.trim();
@@ -62,6 +68,15 @@ export function maxPendingContributions(): number {
  */
 export function contributionsPerHour(): number {
   return Math.floor(readPositive('CONTRIBUTIONS_PER_HOUR', 60));
+}
+
+/**
+ * Where backups are written (BACKUP_DIR). Without it they go to a folder inside DATA_DIR, which is
+ * handy but offers no protection against losing that disk.
+ */
+export function backupDirFromEnv(): string | undefined {
+  const value = read('BACKUP_DIR');
+  return value ? path.resolve(/* turbopackIgnore: true */ process.cwd(), value) : undefined;
 }
 
 /** Optional fixed signing secret. Without it a random secret is created once and kept in settings.json. */

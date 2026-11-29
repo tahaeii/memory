@@ -38,15 +38,20 @@ const FLAG_UTF8 = 0x0800;
 export interface ZipEntry {
   /** Path inside the archive, with `/` between folders. */
   name: string;
-  /** The file to copy in. */
-  path: string;
-  /** Its size in bytes, as the file system reports it. */
-  size: number;
+  /** The file to copy in. Left out when `data` carries the bytes instead. */
+  path?: string;
+  /** Its size in bytes, as the file system reports it. Taken from `data` when that is given. */
+  size?: number;
+  /** Bytes to write instead of reading a file, for something small the caller has just made. */
+  data?: Buffer;
   /** The time stamp the entry gets. */
   modified: Date;
 }
 
-interface Placed extends ZipEntry {
+interface Placed {
+  name: string;
+  size: number;
+  modified: Date;
   crc: number;
   offset: number;
 }
@@ -77,6 +82,9 @@ async function checksumOf(path: string): Promise<number> {
   for await (const chunk of createReadStream(path)) crc = crc32(chunk as Buffer, crc);
   return crc;
 }
+
+/** The size an entry promises: its own bytes, or what the file system said. */
+const sizeOf = (entry: ZipEntry): number => entry.data?.length ?? entry.size ?? 0;
 
 /** MS-DOS time and date, which is what a ZIP entry carries. Dates outside its range are clamped. */
 export function dosDateTime(date: Date): { time: number; date: number } {
@@ -237,39 +245,43 @@ export async function* zipChunks(
   let offset = 0;
 
   for await (const entry of entries) {
+    const size = sizeOf(entry);
     let crc: number;
     try {
-      crc = await checksumOf(entry.path);
+      crc = entry.data ? crc32(entry.data) : await checksumOf(entry.path ?? '');
     } catch (error) {
       onSkipped?.(entry, error);
       continue;
     }
-    const record: Placed = { ...entry, crc, offset };
+    const record: Placed = { name: entry.name, size, modified: entry.modified, crc, offset };
     const header = localHeader(record);
     yield header;
     offset += header.length;
 
     let written = 0;
-    try {
-      for await (const chunk of createReadStream(entry.path)) {
-        const bytes = chunk as Buffer;
-        written += bytes.length;
-        // The header already promised a size; anything beyond it would make the archive unreadable.
-        if (written > entry.size) {
-          yield bytes.subarray(0, bytes.length - (written - entry.size));
-          written = entry.size;
-          break;
+    if (entry.data) {
+      yield entry.data;
+      written = size;
+    } else {
+      try {
+        for await (const chunk of createReadStream(entry.path ?? '')) {
+          const bytes = chunk as Buffer;
+          written += bytes.length;
+          // The header already promised a size; anything beyond it would make the archive unreadable.
+          if (written > size) {
+            yield bytes.subarray(0, bytes.length - (written - size));
+            written = size;
+            break;
+          }
+          yield bytes;
         }
-        yield bytes;
+      } catch (error) {
+        onSkipped?.(entry, error);
       }
-    } catch (error) {
-      onSkipped?.(entry, error);
     }
     // A file that shrank is padded, because its header has been sent and cannot be taken back.
-    if (written < entry.size) {
-      yield Buffer.alloc(entry.size - written);
-    }
-    offset += entry.size;
+    if (written < size) yield Buffer.alloc(size - written);
+    offset += size;
     placed.push(record);
   }
 

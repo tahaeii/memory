@@ -60,5 +60,9 @@
   "contribution": {
     "fromLong": "Keep the name under {max} characters.",
     "noteLong": "Keep the note under {max} characters."
+  },
+  "backup": {
+    "interval": "Choose between one hour and thirty days.",
+    "keep": "Keep between 1 and 60 backups."
   }
 }

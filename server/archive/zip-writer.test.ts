@@ -10,7 +10,12 @@ after(() => fs.rm(folder, { recursive: true, force: true }));
 
 const modified = new Date('2026-05-09T09:22:38.000Z');
 
-async function file(name: string, contents: Buffer | string): Promise<ZipEntry> {
+interface FileEntry extends ZipEntry {
+  path: string;
+  size: number;
+}
+
+async function file(name: string, contents: Buffer | string): Promise<FileEntry> {
   const full = path.join(folder, name);
   const bytes = Buffer.isBuffer(contents) ? contents : Buffer.from(contents);
   await fs.mkdir(path.dirname(full), { recursive: true });

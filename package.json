@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "samples": "tsx scripts/samples.ts",
+    "backup": "tsx scripts/backup.ts",
     "prepare": "husky || true"
   },
   "dependencies": {

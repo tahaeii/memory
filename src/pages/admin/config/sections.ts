@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  DatabaseBackup,
   Images,
   Inbox,
   Palette,
@@ -20,6 +21,7 @@ export const SECTIONS = [
   { id: 'deleted', label: t('admin.sections.deleted.label'), icon: Trash2, superAdminOnly: true },
   { id: 'admins', label: t('admin.sections.admins.label'), icon: Users, superAdminOnly: true },
   { id: 'branding', label: t('admin.sections.branding.label'), icon: Palette, superAdminOnly: true },
+  { id: 'backups', label: t('backup.label'), icon: DatabaseBackup, superAdminOnly: true },
   { id: 'settings', label: t('admin.sections.settings.label'), icon: Settings, superAdminOnly: false },
 ] as const satisfies ReadonlyArray<{ id: string; label: string; icon: LucideIcon; superAdminOnly: boolean }>;
 

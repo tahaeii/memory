@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { backupSchedule } from '@server/backup/backup.schedule';
 import { dataDir } from '@server/config';
 import { ensureDir } from '@server/lib/fs';
 import { videoQueue } from '@server/media/video.queue';
@@ -51,6 +52,9 @@ export async function startServer(): Promise<void> {
     await checkVideoTools();
     const resumed = await videoQueue.resume();
     if (resumed > 0) console.info('[video] Resumed ' + resumed + ' unfinished conversion(s).');
+    await backupSchedule.reschedule();
+    const nextBackup = backupSchedule.nextRunAt();
+    if (nextBackup) console.info('[backup] Switched on. Next archive due ' + nextBackup + '.');
   } catch (error) {
     console.error('[startup]', error);
   }

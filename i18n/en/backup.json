@@ -1,0 +1,45 @@
+{
+  "label": "Backups",
+  "title": "Backups",
+  "description": "One ZIP file per backup, written by the server on a schedule you set. Copy them off this machine: a backup on the same disk is no backup.",
+  "on": "Write backups on a schedule",
+  "onHint": "Nothing is written until you switch this on.",
+  "every": "How often",
+  "intervals": {
+    "6": "Every 6 hours",
+    "12": "Every 12 hours",
+    "24": "Every day",
+    "72": "Every 3 days",
+    "168": "Every week"
+  },
+  "keep": "How many to keep",
+  "keepHint": "Older ones are removed after each run.",
+  "withMedia": "Include the photos and videos",
+  "withMediaHint": "Off, a backup holds the catalogue only: accounts, settings, events and one small record per item. It is tiny, and it restores an archive whose photos you still have. On, every original and every converted copy goes in too, which can be very large.",
+  "runNow": "Write one now",
+  "running": "Writing…",
+  "next": "Next one due {when}.",
+  "never": "Nothing has been written yet.",
+  "lastOk": "Last one: {when}, {size}, {count}.",
+  "lastFailed": "The last attempt, {when}, did not work: {error}",
+  "folder": "Written to {path}",
+  "secrets": "A backup holds the password hashes, the friends passcode and the cookie signing secret. Keep it where you would keep a password.",
+  "files": {
+    "title": "On disk",
+    "none": "No backups yet.",
+    "catalogue": "Catalogue",
+    "full": "With the photos",
+    "download": "Download",
+    "remove": "Remove",
+    "removeTitle": "Remove this backup?",
+    "removeBody": "The file is deleted from the server. Anything you have copied elsewhere is untouched."
+  },
+  "items": {
+    "one": "{count} item",
+    "other": "{count} items"
+  },
+  "restore": {
+    "title": "Restoring one",
+    "body": "Stop the server, unpack the archive and copy the <code>data</code> folder inside it over your own. The exact commands are in the operations guide."
+  }
+}

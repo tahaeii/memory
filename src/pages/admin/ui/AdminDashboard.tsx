@@ -6,11 +6,13 @@ import { useRouter } from 'next/navigation';
 import { Upload } from 'lucide-react';
 import { t } from '@i18n';
 import { rich } from '@i18n/rich';
+import type { BackupStateDto } from '@contracts/backup';
 import type { SiteSettingsDto } from '@contracts/settings';
 import type { EventDto } from '@/entities/event';
 import type { LibrarySummaryDto, MediaPageDto } from '@/entities/media';
 import { roleLabel } from '@/entities/session';
 import type { PasscodeStatusDto, UserDto } from '@/entities/user';
+import { BackupsPanel } from '@/features/manage-backups';
 import { BrandingForm } from '@/features/manage-branding';
 import { EventsManager } from '@/features/manage-events';
 import { UsersManager } from '@/features/manage-users';
@@ -43,6 +45,8 @@ interface AdminDashboardProps {
   site: SiteSettingsDto | null;
   /** What visitors sent in and nobody has looked at yet. */
   pendingPage: MediaPageDto;
+  /** The backup schedule and the archives on disk; only loaded for the super admin. */
+  backups: BackupStateDto | null;
 }
 
 /** One dashboard section. Every section stays mounted, so a half-filled form survives a look elsewhere. */
@@ -65,6 +69,7 @@ export function AdminDashboard({
   deletedPage,
   site,
   pendingPage,
+  backups,
 }: AdminDashboardProps) {
   const router = useRouter();
   const isSuperAdmin = account.role === 'superadmin';
@@ -187,6 +192,13 @@ export function AdminDashboard({
                 title={t('admin.sections.branding.title')}
                 description={t('admin.sections.branding.description')}>
                 <BrandingForm />
+              </Panel>
+            </Section>
+          )}
+          {backups && (
+            <Section id='backups' current={current}>
+              <Panel title={t('backup.title')} description={t('backup.description')}>
+                <BackupsPanel initial={backups} />
               </Panel>
             </Section>
           )}

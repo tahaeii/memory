@@ -1,5 +1,6 @@
 import admin from './en/admin.json';
 import auth from './en/auth.json';
+import backup from './en/backup.json';
 import branding from './en/branding.json';
 import common from './en/common.json';
 import contribute from './en/contribute.json';
@@ -24,6 +25,7 @@ import viewer from './en/viewer.json';
 export const messages = {
   admin,
   auth,
+  backup,
   branding,
   common,
   contribute,

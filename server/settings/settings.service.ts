@@ -1,4 +1,10 @@
 import { randomBytes } from 'node:crypto';
+import {
+  BACKUP_LIMITS,
+  DEFAULT_BACKUP_SETTINGS,
+  type BackupRunDto,
+  type BackupSettingsDto,
+} from '@contracts/backup';
 import type { HeroStyle } from '@contracts/branding';
 import {
   DEFAULT_SITE_SETTINGS,
@@ -35,6 +41,9 @@ interface SettingsRecord {
   branding?: BrandingRecord;
   /** The site-wide switches. Missing or unknown values fall back to the defaults. */
   site?: Partial<SiteSettingsDto>;
+  /** How backups are made, and how the last one went. */
+  backup?: Partial<BackupSettingsDto>;
+  lastBackup?: BackupRunDto;
 }
 
 export interface Settings {
@@ -117,6 +126,53 @@ export async function setSiteSettings(next: SiteSettingsDto): Promise<SiteSettin
     draft.site = { albumDownloads: next.albumDownloads, contributions: next.contributions };
   });
   return getSiteSettings();
+}
+
+/** Keeps a number inside its limits, whatever a hand-edited settings file says. */
+const clamp = (value: unknown, min: number, max: number, fallback: number): number =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(Math.max(Math.round(value), min), max)
+    : fallback;
+
+/** How backups are made, with anything missing or out of range replaced by its default. */
+export async function getBackupSettings(): Promise<BackupSettingsDto> {
+  const stored = (await store.read()).backup ?? {};
+  return {
+    enabled: stored.enabled === true,
+    everyHours: clamp(
+      stored.everyHours,
+      BACKUP_LIMITS.everyHours.min,
+      BACKUP_LIMITS.everyHours.max,
+      DEFAULT_BACKUP_SETTINGS.everyHours,
+    ),
+    keep: clamp(stored.keep, BACKUP_LIMITS.keep.min, BACKUP_LIMITS.keep.max, DEFAULT_BACKUP_SETTINGS.keep),
+    includeMedia: stored.includeMedia === true,
+  };
+}
+
+export async function setBackupSettings(next: BackupSettingsDto): Promise<BackupSettingsDto> {
+  await getSettings();
+  await store.update((draft) => {
+    draft.backup = {
+      enabled: next.enabled,
+      everyHours: next.everyHours,
+      keep: next.keep,
+      includeMedia: next.includeMedia,
+    };
+  });
+  return getBackupSettings();
+}
+
+/** How the last backup went, kept so the dashboard can say so without reading the folder. */
+export async function getLastBackupRun(): Promise<BackupRunDto | null> {
+  return (await store.read()).lastBackup ?? null;
+}
+
+export async function recordBackupRun(run: BackupRunDto): Promise<void> {
+  await getSettings();
+  await store.update((draft) => {
+    draft.lastBackup = run;
+  });
 }
 
 export async function getBrandingRecord(): Promise<BrandingRecord> {

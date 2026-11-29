@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { VariantName } from '@contracts/media';
-import { dataDir } from '@server/config';
+import { backupDirFromEnv, dataDir } from '@server/config';
 import { ID_PATTERN } from '@server/lib/ids';
 
 const EXT_PATTERN = /^[a-z0-9]{2,5}$/;
@@ -12,6 +12,11 @@ export const eventsFile = (): string => path.join(dataDir(), 'events.json');
 export const usersFile = (): string => path.join(dataDir(), 'users.json');
 export const settingsFile = (): string => path.join(dataDir(), 'settings.json');
 export const brandingDir = (): string => path.join(dataDir(), 'branding');
+/**
+ * Where backups are written. Inside the data folder by default, which is convenient but means a
+ * lost disk takes the backups with it: BACKUP_DIR points them somewhere else.
+ */
+export const backupsDir = (): string => backupDirFromEnv() ?? path.join(dataDir(), 'backups');
 export const logoPath = (): string => path.join(brandingDir(), 'logo.png');
 
 /** Folder of one item: original + resized images (+ video.mp4) + meta.json. */
