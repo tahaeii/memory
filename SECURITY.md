@@ -7,12 +7,15 @@ Security tab of this repository. You will get an answer within a few days.
 
 ## Who may do what
 
-| Role        | Signs in with         | Can                                                                   |
-| ----------- | --------------------- | --------------------------------------------------------------------- |
-| Visitor     | nothing               | See public photos and videos.                                         |
-| Friend      | the shared passcode   | Also see private items. Optional: `FRIENDS_ENABLED=false` removes it. |
-| Admin       | username and password | Upload, organise and delete. Private items only with private access.  |
-| Super admin | username and password | Everything, plus admins, branding, and restoring what admins deleted. |
+| Role        | Signs in with         | Can                                                                                                    |
+| ----------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
+| Visitor     | nothing               | See public photos and videos.                                                                          |
+| Friend      | the shared passcode   | Also see private items. Optional: `FRIENDS_ENABLED=false` removes it.                                  |
+| Admin       | username and password | Upload, organise, delete, and review what visitors sent in. Private items only with private access.    |
+| Super admin | username and password | Everything, plus admins, branding, the site-wide switches, backups, and restoring what admins deleted. |
+
+Two things are off or narrow until the super admin widens them, and the server checks both on every request:
+who may download a whole album, and who may send photos in. Neither can be widened by an admin.
 
 ## How the app protects itself
 
@@ -29,6 +32,16 @@ Security tab of this repository. You will get an answer within a few days.
   `X-Content-Type-Options`, `Referrer-Policy` and, over HTTPS, `Strict-Transport-Security`.
 - **Private media is never cached by shared caches** and every media request is checked against the viewer's
   access.
+- **What a visitor sends in is nowhere until it is accepted.** It is stored private and marked for review, it
+  appears in no list and on no page for anybody, its files are served to staff only, and the sender is told
+  nothing but that the file arrived. Size, how many files one address may send per hour, and how much may wait
+  at once are all limited.
+- **A bulk download is filtered item by item**, so a visitor's archive never holds a private photo even when
+  the setting says everyone may download. Admins receive the originals; everyone else the web copies.
+- **A backup holds secrets** — the password hashes, the friends passcode and the cookie signing secret. It is
+  written readable by the app's own user alone, it is only ever handed to the super admin, and its name is
+  checked against a fixed pattern so no path can be asked for. Keep the archives as you would keep a password,
+  and set `BACKUP_DIR` to a folder outside the data folder.
 - **Nothing is loaded from other sites.** Fonts and scripts are part of the app.
 
 ## Running it safely

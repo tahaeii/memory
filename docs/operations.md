@@ -45,6 +45,7 @@ data/
   events.json      events
   branding/        the uploaded logo
   photos/<id>/     one folder per photo or video: the original, resized copies, video.mp4, meta.json
+  backups/         the archives the backup schedule writes (BACKUP_DIR moves them elsewhere)
   tmp/             uploads in progress
 ```
 
@@ -67,26 +68,128 @@ until the setup is done; after that `/setup` is closed and sign-in happens at `/
 Every setting is an optional environment variable. Nothing secret has to be configured: the app creates its
 own signing secret, and accounts are created on `/setup` and in the dashboard.
 
-| Variable                | Default                   | Meaning                                                                                           |
-| ----------------------- | ------------------------- | ------------------------------------------------------------------------------------------------- |
-| `DATA_DIR`              | `./data`                  | Data folder. Relative paths start from the app folder.                                            |
-| `FRIENDS_ENABLED`       | `true`                    | `false` removes the friends area: no passcode, no unlock page, private items for admins only.     |
-| `SITE_NAME`             | `Memory`                  | Starting name. The super admin changes it in Dashboard › Branding.                                |
-| `SITE_ORGANIZATION`     | `Your organisation`       | Starting organisation name (footer, home page).                                                   |
-| `SITE_TAGLINE`          | `Photo and video archive` | Starting small line above the home page heading.                                                  |
-| `SITE_DESCRIPTION`      | a sentence                | Starting text under the home page heading.                                                        |
-| `BRAND_PRIMARY_COLOR`   | `#2f5bd0`                 | Starting primary colour as `#rrggbb`.                                                             |
-| `BRAND_SECONDARY_COLOR` | `#0e8a83`                 | Starting secondary colour as `#rrggbb`.                                                           |
-| `MAX_UPLOAD_MB`         | `100`                     | Largest photo accepted, in MB.                                                                    |
-| `MAX_VIDEO_UPLOAD_MB`   | `2048`                    | Largest video accepted, in MB.                                                                    |
-| `SESSION_SECRET`        | generated                 | Fixed signing secret (32+ characters). Changing it signs everyone out.                            |
-| `COOKIE_SECURE`         | automatic                 | `true` or `false` to force the `Secure` cookie flag. Automatic follows HTTPS.                     |
-| `TRUST_PROXY`           | `true`                    | Trust `X-Real-IP` / `X-Forwarded-For` from the reverse proxy. Set `false` when there is no proxy. |
-| `FFMPEG_PATH`           | bundled                   | Use this ffmpeg binary instead of the one installed by npm.                                       |
-| `FFPROBE_PATH`          | bundled                   | Use this ffprobe binary instead of the one installed by npm.                                      |
+| Variable                    | Default                   | Meaning                                                                                           |
+| --------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `DATA_DIR`                  | `./data`                  | Data folder. Relative paths start from the app folder.                                            |
+| `FRIENDS_ENABLED`           | `true`                    | `false` removes the friends area: no passcode, no unlock page, private items for admins only.     |
+| `SITE_NAME`                 | `Memory`                  | Starting name. The super admin changes it in Dashboard › Branding.                                |
+| `SITE_ORGANIZATION`         | `Your organisation`       | Starting organisation name (footer, home page).                                                   |
+| `SITE_TAGLINE`              | `Photo and video archive` | Starting small line above the home page heading.                                                  |
+| `SITE_DESCRIPTION`          | a sentence                | Starting text under the home page heading.                                                        |
+| `BRAND_PRIMARY_COLOR`       | `#2f5bd0`                 | Starting primary colour as `#rrggbb`.                                                             |
+| `BRAND_SECONDARY_COLOR`     | `#0e8a83`                 | Starting secondary colour as `#rrggbb`.                                                           |
+| `MAX_UPLOAD_MB`             | `100`                     | Largest photo accepted, in MB.                                                                    |
+| `MAX_VIDEO_UPLOAD_MB`       | `2048`                    | Largest video accepted, in MB.                                                                    |
+| `MAX_ARCHIVE_ITEMS`         | `2000`                    | Most items one bulk download may hold. A larger album is downloaded an event or a year at a time. |
+| `MAX_CONTRIBUTION_MB`       | `200`                     | Largest file a visitor may send in for review.                                                    |
+| `MAX_PENDING_CONTRIBUTIONS` | `500`                     | How much may wait for staff at once. Nothing more is taken in until the queue is shorter.         |
+| `CONTRIBUTIONS_PER_HOUR`    | `60`                      | How many files one address may send in per hour.                                                  |
+| `BACKUP_DIR`                | `<data>/backups`          | Where backups are written. Point it at another disk so losing one disk does not lose both.        |
+| `SESSION_SECRET`            | generated                 | Fixed signing secret (32+ characters). Changing it signs everyone out.                            |
+| `COOKIE_SECURE`             | automatic                 | `true` or `false` to force the `Secure` cookie flag. Automatic follows HTTPS.                     |
+| `TRUST_PROXY`               | `true`                    | Trust `X-Real-IP` / `X-Forwarded-For` from the reverse proxy. Set `false` when there is no proxy. |
+| `FFMPEG_PATH`               | bundled                   | Use this ffmpeg binary instead of the one installed by npm.                                       |
+| `FFPROBE_PATH`              | bundled                   | Use this ffprobe binary instead of the one installed by npm.                                      |
 
 What is set in the dashboard wins over the `SITE_*` and `BRAND_*` variables, which win over the defaults.
 Examples: [.env.example](../.env.example).
+
+## What visitors may do
+
+Three things are off or narrow until the super admin widens them, in **Dashboard › Settings** and **Dashboard
+› Backups**. The server checks each one on every request, so narrowing one takes effect at once.
+
+| Setting                   | Starts as   | What it decides                                                       |
+| ------------------------- | ----------- | --------------------------------------------------------------------- |
+| Who may download an album | Admins only | Admins, admins and friends, or anyone who can see the album.          |
+| Who may send photos in    | Nobody      | Friends with the passcode, or anyone who finds `/contribute`.         |
+| Backups on a schedule     | Off         | How often, how many to keep, and whether the photos themselves go in. |
+
+**Bulk downloads.** One ZIP file, written while it is sent, so nothing is built on disk first. Admins get the
+originals; everyone else gets the web-sized copies, the same as the download button in the viewer. What ends
+up inside is filtered item by item, so a visitor's archive never holds a private photo even when everyone may
+download. Two archives are built at a time at most; a third request waits. Each file is read twice (once for
+its checksum), which is what keeps the archive readable by every unpacking tool, Windows Explorer included.
+
+**Photos sent in by visitors.** Nothing that arrives this way is in any list or on any page until a member of
+staff accepts it in **Dashboard › Review**; it is stored private, it is never served to the sender, and the
+sender is told only that the file arrived. On top of the setting there are three limits: the size of one file,
+how many files one address may send per hour, and how much may wait for staff at once. Turning something down
+is an ordinary delete, so an admin's refusal still waits for the super admin and can be undone.
+
+Behind a proxy that does not set `X-Real-IP`, every visitor looks like one address and they share the hourly
+limit. The same caveat already applies to password guessing.
+
+## Backups
+
+There are two halves to this, and both are needed:
+
+1. **The catalogue** — accounts, settings, events and one small record per photo. This is what the backup
+   schedule writes, and it is tiny.
+2. **The files** — the originals and their copies. Enormous, and best handled by `rsync` to another machine,
+   or by including them in the archive if the archive is small enough.
+
+### The schedule
+
+**Dashboard › Backups** (super admin only) switches it on, chooses how often, how many to keep and whether the
+photos go in. The server writes each archive under a temporary name and renames it only when it is complete,
+so a half-written file is never mistaken for a backup. Older ones are removed once the limit is reached. When
+the machine was off over a due time, the next archive is written shortly after it comes back.
+
+Archives are named `memory-backup-<date>-<time>.zip`, or `…-full.zip` when the photos are inside, and they are
+readable by the app's own user alone.
+
+> **An archive holds secrets**: the password hashes, the friends passcode and the cookie signing secret. Keep
+> it where you would keep a password, and set `BACKUP_DIR` to a folder outside the data folder — a backup on
+> the disk it is protecting is not a backup.
+
+From the command line, for operators who would rather use cron:
+
+```bash
+npm run backup                   # the catalogue
+npm run backup -- --with-media   # the photos and videos as well
+npm run backup -- --keep 14
+```
+
+It only reads the data folder, so it is safe to run while the server is up.
+
+### Copying the files off the machine
+
+```bash
+rsync -a --delete /srv/memory/data/ /backup/memory/
+```
+
+Every file is written in one step (a temporary file renamed into place), so copying while the app runs is
+safe; an upload that happens during the copy may just be missing from that copy.
+
+### Restoring
+
+An archive is a plain ZIP laid out like the data folder, so restoring one needs no special tool.
+
+```bash
+# 1. Check the archive before you trust it.
+unzip -t memory-backup-2026-12-02-0300.zip
+unzip -p memory-backup-2026-12-02-0300.zip manifest.json
+
+# 2. Stop the app. It keeps the catalogue in memory and would write over the restored files.
+docker compose down
+
+# 3. Unpack it and put its data folder back.
+unzip -q memory-backup-2026-12-02-0300.zip -d /tmp/restore
+rsync -a /tmp/restore/data/ /srv/memory/data/
+chown -R 1000:1000 /srv/memory/data
+
+# 4. Start the app again.
+docker compose up -d
+```
+
+`manifest.json` says which version wrote the archive, when, whether the photos are inside, how many items,
+events and accounts it holds, and every file in it with its size — so a short or truncated archive is obvious
+before you restore it.
+
+**A catalogue backup restores an archive whose photo files you still have.** Restoring it onto an empty disk
+gives you the accounts, the events and every item's record, but the images themselves are missing and the
+gallery shows nothing for them. Keep the two halves from the same evening together, and restore them together.
 
 ## Behind a reverse proxy
 
@@ -131,26 +234,16 @@ docker compose up -d --build
 The data folder is not part of the image, so an update never changes or removes data. Video conversions that
 were interrupted continue after the restart.
 
-## Backups
-
-Back up the data folder; it is the only thing that matters.
-
-```bash
-rsync -a --delete /srv/memory/data/ /backup/memory/
-```
-
-Every file is written in one step (a temporary file renamed into place), so copying while the app runs is
-safe; an upload that happens during the copy may just be missing from that copy. To restore: stop the app, put
-the folder back, start the app.
-
 ## Logs worth knowing
 
-| Log line starts with | Meaning                                                                              |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `[storage]`          | Where the data is; a warning if it is not on a mounted volume.                       |
-| `[setup]`            | The setup code (until the first super admin exists), and when it was used.           |
-| `[video]`            | ffmpeg or ffprobe missing, conversions resumed after a restart, a failed conversion. |
-| `[session]`, `[api]` | Unexpected server errors. The visitor saw a generic message.                         |
+| Log line starts with | Meaning                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| `[storage]`          | Where the data is; a warning if it is not on a mounted volume.                         |
+| `[setup]`            | The setup code (until the first super admin exists), and when it was used.             |
+| `[video]`            | ffmpeg or ffprobe missing, conversions resumed after a restart, a failed conversion.   |
+| `[backup]`           | Each archive that was written, when the next one is due, and anything left out of one. |
+| `[archive]`          | A file that was left out of a bulk download because it could not be read.              |
+| `[session]`, `[api]` | Unexpected server errors. The visitor saw a generic message.                           |
 
 ## When the super admin password is lost
 
@@ -177,3 +270,11 @@ Photos, videos, events and the other admins are kept.
 | The photos on the home page do not move                | "Reduce motion" is on in the visitor's system settings. They stay still on purpose.             |
 | Everyone was signed out                                | Normal after `SESSION_SECRET` changes. Friends are signed out when the passcode changes.        |
 | `/admin/login` keeps sending you to `/setup`           | No super admin exists yet. Complete the setup.                                                  |
+| "Downloading a whole album is not switched on for you" | The setting in Dashboard › Settings is narrower than this visitor. Widen it, or sign in.        |
+| "That is more than 2000 items"                         | Download one event, or one year, at a time, or raise `MAX_ARCHIVE_ITEMS`.                       |
+| A bulk download is slow to start                       | Two archives are built at a time; a third waits. Each file is also read once for its checksum.  |
+| "This archive is not taking photos from visitors"      | The contributions setting is off, or narrower than this visitor.                                |
+| "There is a lot waiting to be looked at"               | `MAX_PENDING_CONTRIBUTIONS` is reached. Work through Dashboard › Review, or raise it.           |
+| A visitor's upload is refused as too large             | `MAX_CONTRIBUTION_MB` is smaller than `MAX_UPLOAD_MB` on purpose. Raise it if you mean to.      |
+| The last backup says it did not work                   | The reason is on the line starting `[backup]`. Usually no room on disk, or no write permission. |
+| A restored archive shows no photos                     | It was a catalogue backup. The image files come from `rsync` or from a `…-full.zip`.            |

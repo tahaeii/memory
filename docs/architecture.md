@@ -10,7 +10,7 @@ contracts/   Types and zod schemas shared by the server and the browser
 i18n/        Every text a person can read, as JSON, and the functions that read it
 server/      Everything that runs on the server only
 src/         The interface, in Feature-Sliced layers
-scripts/     Sample data generator
+scripts/     Sample data generator, and the command-line backup
 docs/        This documentation
 ```
 
@@ -133,14 +133,16 @@ slide away.
 server/
   auth/       password hashing, signed session tokens, rate limiting, access rules
   users/      staff accounts
-  settings/   signing secret, friends passcode, branding record
+  settings/   signing secret, friends passcode, branding record, the site-wide switches
   branding/   name, texts, colours, logo
   events/     events and their covers
   media/      detection by content, image resizing (sharp), video conversion (ffmpeg), the library
+  archive/    the streaming ZIP writer and what a bulk download puts in one
+  backup/     the archives of the catalogue, and the schedule that writes them
   setup/      the first-run setup code
   http/       request helpers, same-origin guard, range-aware file responses
   storage/    paths inside the data folder
-  lib/        atomic JSON file store, ids, semaphores
+  lib/        atomic JSON file store, ids, semaphores, rate limiters
 ```
 
 Each domain has a repository (reads and writes its JSON file) and a service (the rules). What a request may
@@ -153,15 +155,32 @@ a rename, so a crash never leaves a half-written file. This is why a single proc
 **Video.** Uploads are accepted at once and converted by a single-worker queue that survives restarts. The
 browser polls the status of items that are still converting.
 
+**Archives.** `archive/zip-writer.ts` writes a ZIP as a stream of chunks, so neither a bulk download nor a
+backup is ever built on disk or held in memory. Files are stored rather than compressed, because photos and
+videos are compressed already. Every entry carries its real size and checksum in its own header instead of a
+trailing data descriptor, which is what makes the archives open in every tool; the price is that each file is
+read twice, once for its checksum. ZIP64 headers appear only where a number no longer fits in four bytes, so
+an ordinary archive stays one that very old software can read.
+
+**Backups** reuse that writer. An archive is laid out exactly like the data folder and carries a
+`manifest.json`, so restoring one is unpacking it over that folder. One timer inside the server writes them on
+the owner's schedule; `scripts/backup.ts` does the same from the command line.
+
+**What is not in any list.** Two kinds of item exist without being anywhere: what an admin deleted (it waits
+for the super admin) and what a visitor sent in (it waits for staff). `media/media.access.ts` holds that in
+one place — `isVisibleTo` for lists and pages, `canSeeFilesOf` for the file routes, `canChange` for edits and
+deletions — so there is one answer to "who may see this", not one per route.
+
 ## Commands
 
-| Command             | Does                                     |
-| ------------------- | ---------------------------------------- |
-| `npm run dev`       | Development server                       |
-| `npm run build`     | Production build                         |
-| `npm start`         | Production server                        |
-| `npm run lint`      | ESLint                                   |
-| `npm run typecheck` | TypeScript, no output                    |
-| `npm test`          | Unit tests (`node:test`)                 |
-| `npm run format`    | Prettier                                 |
-| `npm run samples`   | Add generated sample photos (`--remove`) |
+| Command             | Does                                        |
+| ------------------- | ------------------------------------------- |
+| `npm run dev`       | Development server                          |
+| `npm run build`     | Production build                            |
+| `npm start`         | Production server                           |
+| `npm run lint`      | ESLint                                      |
+| `npm run typecheck` | TypeScript, no output                       |
+| `npm test`          | Unit tests (`node:test`)                    |
+| `npm run format`    | Prettier                                    |
+| `npm run samples`   | Add generated sample photos (`--remove`)    |
+| `npm run backup`    | Write one backup (`--with-media`, `--keep`) |

@@ -20,6 +20,8 @@ Node.js process, no database to install, and your name, logo and colours on ever
 - A home page that opens in one of four styles, with the newest photos and every event below it.
 - A gallery with a month-by-month timeline and filters for year, event and type.
 - A full-screen viewer with zoom, swipe, keyboard keys, a filmstrip and a details panel.
+- **Take a whole event away as one ZIP file**, when the archive's owner allows it.
+- **Send your own photos in**, if that is switched on. An admin looks at everything before it appears.
 - A light and a dark theme, remembered per browser.
 
 **For the team**
@@ -27,6 +29,10 @@ Node.js process, no database to install, and your name, logo and colours on ever
 - Public and private items. Friends of the team see the private ones with one shared passcode (optional),
   admins sign in.
 - A dashboard to upload, organise, move between events and delete, with multi-select.
+- **A review list** for what visitors sent in: accept it with an audience and an event, or turn it down.
+- **Dates you can fix in bulk**: give a selection one date, move it all by the same amount when a camera's
+  clock was wrong, or spread it out when the files carried no date at all. A filter finds the ones that need
+  it.
 - Deleting is reversible: what an admin deletes waits for the super admin, who restores or removes it.
 - Photos: JPEG, PNG, HEIC, WebP, AVIF, GIF, TIFF. Videos: MP4, MOV, WebM, MKV, AVI, WMV and more, converted on
   the server to an MP4 that plays in every browser.
@@ -38,6 +44,8 @@ Node.js process, no database to install, and your name, logo and colours on ever
   (WCAG AA).
 - **Your server, your data.** Everything lives in one folder you can back up with `rsync`. Nothing is loaded
   from other sites, not even fonts.
+- **Backups the owner switches on.** One ZIP per run, on a schedule, with as many kept as you choose. It is
+  laid out like the data folder, so restoring it is unpacking it over that folder.
 - **Small to run.** One process, port 3000, no database server, no queue, no cache.
 
 ## Quick start
@@ -79,13 +87,18 @@ Sign in as the super admin and open **Dashboard › Branding**:
 | Brand colours | Buttons, links, selection, badges and focus rings, in both themes.               |
 | Home page     | One of four opening styles, each with a private preview before you save.         |
 
+**Dashboard › Settings** decides what visitors may do: who may download a whole album (admins only to begin
+with), and who may send photos in (nobody to begin with). **Dashboard › Backups** switches the backup schedule
+on. The server checks all three on every request.
+
 The same values can be given as environment variables (`SITE_NAME`, `BRAND_PRIMARY_COLOR`, …) when one image
 is deployed for several organisations. See [.env.example](.env.example).
 
 ## Documentation
 
-- [Running it in production](docs/operations.md): the data folder, settings, reverse proxy, backups,
-  troubleshooting.
+- [Running it in production](docs/operations.md): the data folder, settings, reverse proxy, backups and
+  restoring, what visitors may do, troubleshooting.
+- [What changed](CHANGELOG.md).
 - [Architecture](docs/architecture.md): how the code is organised, design tokens, motion, theming and where
   every text lives.
 - [Security](SECURITY.md): who may do what, and how to report a problem.
